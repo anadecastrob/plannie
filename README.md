@@ -55,8 +55,8 @@ O que é só seu (finanças pessoais, notas, Meu ano, saúde, quadro de visão e
 Precisa do [Node.js 20.19 ou mais novo](https://nodejs.org) (Mac, Windows ou Linux).
 
 ```bash
-git clone https://github.com/anadecastrob/minha-central.git
-cd minha-central
+git clone https://github.com/anadecastrob/plannie.git
+cd plannie
 npm install
 npm run build
 npm start

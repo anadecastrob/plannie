@@ -25,7 +25,7 @@ export async function testarIntegracao(g: GrupoId, p: string, emailDoUsuario: st
     }
     if (g === "checkout" && p === "asaas") {
       const base = v.sandbox === true ? "https://api-sandbox.asaas.com/v3" : "https://api.asaas.com/v3";
-      const r = await pedir(`${base}/finance/balance`, { access_token: String(v.apiKey), "user-agent": "minha-central" });
+      const r = await pedir(`${base}/finance/balance`, { access_token: String(v.apiKey), "user-agent": "plannie" });
       return r.ok ? { ok: true, mensagem: "Chave do Asaas válida." } : { ok: false, mensagem: `O Asaas recusou a chave (${r.status}).` };
     }
     if (g === "checkout" && p === "infinitepay") return await testarInfinitePay(v);
