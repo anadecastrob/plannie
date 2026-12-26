@@ -1,0 +1,263 @@
+/*
+ * Central · identidade 3 "Linha".
+ * Vale só dentro do painel (.pl-linha, na moldura): contratos, cobranças e páginas
+ * públicas dos clientes continuam com o visual do studio.
+ * Ordem: o claro vem antes do escuro, e o escuro tem um seletor a mais, para ganhar.
+ */
+@font-face {
+  font-family: "Caveat";
+  src: url("/fonts/caveat.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Nunito Sans";
+  src: url("/fonts/nunitosans.woff2") format("woff2");
+  font-weight: 200 1000;
+  font-stretch: 75% 125%;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root:has(.pl-linha) {
+  --bg: #f3f1e7;
+  --surface: #fffef8;
+  --surface-2: #f5f3ea;
+  --line: #dedccb;
+  --line-strong: #c9c6b2;
+  --ink: #22301f;
+  --ink-2: #33432f;
+  --muted: #56634f;
+  --faint: #919b88;
+  --accent: #2f4a32;
+  --accent-hover: #233925;
+  --accent-soft: #dfeadb;
+  --on-accent: #ffffff;
+  --now: #a2481c;
+  --on-now: #ffffff;
+  --ceu-bg: #dce9ec; --ceu-ink: #285a6b; --ceu-bar: #4b8da3; --ceu-forte: #33697c;
+  --broto-bg: #dcebd4; --broto-ink: #2e6134; --broto-bar: #5a9a55; --broto-forte: #3a7440;
+  --lavanda-bg: #eae2ec; --lavanda-ink: #62426f; --lavanda-bar: #8f6a9e; --lavanda-forte: #735083;
+  --mel-bg: #fcebc2; --mel-ink: #7b4e05; --mel-bar: #eaa52f; --mel-forte: #8f5b0c;
+  --coral-bg: #f9e0d4; --coral-ink: #96401f; --coral-bar: #cf6b40; --coral-forte: #a94a25;
+  --shadow-card: 0 1px 2px rgba(34, 48, 31, 0.05), 0 10px 24px -16px rgba(34, 48, 31, 0.22);
+  --shadow-lift: 0 18px 40px -14px rgba(34, 48, 31, 0.32);
+  --glass: rgba(255, 254, 248, 0.55);
+  --glass-line: rgba(34, 48, 31, 0.16);
+  --hachura: rgba(47, 74, 50, 0.05);
+  --font-display: "Caveat", "Segoe Print", cursive;
+  --font-serif: var(--font-display);
+  --font-text: "Nunito Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: var(--font-text);
+  --font-mono: var(--font-text);
+  /* Caveat tem letra pequena: títulos e números 28% maiores */
+  --fator: 1.28;
+  --hero-h: 214px;
+  --r-xl: 26px;
+  --r-card: 20px;
+  --r-tile: 20px;
+  --r-ico: 12px;
+  --r-hb: 18px;
+  --r-control: 12px;
+  /* paisagem: véu de papel por cima do céu, letra em tinta */
+  --hero-veu: var(--bg);
+  --hero-tinta: var(--ink);
+  --hero-tinta-2: var(--muted);
+  /* linha de caneta ondulada */
+  --onda: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10' preserveAspectRatio='none'%3E%3Cpath d='M2 6C12 2 20 8 30 5S48 2 58 5 78 8 88 5 106 2 118 5' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]):has(.pl-linha) {
+    --bg: #121812; --surface: #1b231b; --surface-2: #232d23; --line: #354235; --line-strong: #46554a;
+    --ink: #edf0e1; --ink-2: #d4dac7; --muted: #aab8a2; --faint: #72806c;
+    --accent: #a9cf96; --accent-hover: #c0ddb1; --accent-soft: #2a3a28; --on-accent: #10200e;
+    --now: #f29a6b; --on-now: #2a1204;
+    --ceu-bg: #17323b; --ceu-ink: #9ccfe0; --ceu-bar: #5aa4bc;
+    --broto-bg: #1f3a22; --broto-ink: #a9d69c; --broto-bar: #6db267;
+    --lavanda-bg: #33273a; --lavanda-ink: #d4b5e0; --lavanda-bar: #a57db6;
+    --mel-bg: #3d2e0f; --mel-ink: #f6cb74; --mel-bar: #f0ae3d;
+    --coral-bg: #43241a; --coral-ink: #f7b095; --coral-bar: #de7c52;
+    --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 14px 34px -16px rgba(0, 0, 0, 0.6);
+    --shadow-lift: 0 20px 44px -12px rgba(0, 0, 0, 0.7);
+    --glass: rgba(27, 35, 27, 0.6); --glass-line: rgba(237, 240, 225, 0.18);
+    --hachura: rgba(169, 207, 150, 0.06);
+  }
+}
+:root[data-tema="escuro"]:has(.pl-linha) {
+  --bg: #121812; --surface: #1b231b; --surface-2: #232d23; --line: #354235; --line-strong: #46554a;
+  --ink: #edf0e1; --ink-2: #d4dac7; --muted: #aab8a2; --faint: #72806c;
+  --accent: #a9cf96; --accent-hover: #c0ddb1; --accent-soft: #2a3a28; --on-accent: #10200e;
+  --now: #f29a6b; --on-now: #2a1204;
+  --ceu-bg: #17323b; --ceu-ink: #9ccfe0; --ceu-bar: #5aa4bc;
+  --broto-bg: #1f3a22; --broto-ink: #a9d69c; --broto-bar: #6db267;
+  --lavanda-bg: #33273a; --lavanda-ink: #d4b5e0; --lavanda-bar: #a57db6;
+  --mel-bg: #3d2e0f; --mel-ink: #f6cb74; --mel-bar: #f0ae3d;
+  --coral-bg: #43241a; --coral-ink: #f7b095; --coral-bar: #de7c52;
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 14px 34px -16px rgba(0, 0, 0, 0.6);
+  --shadow-lift: 0 20px 44px -12px rgba(0, 0, 0, 0.7);
+  --glass: rgba(27, 35, 27, 0.6); --glass-line: rgba(237, 240, 225, 0.18);
+  --hachura: rgba(169, 207, 150, 0.06);
+}
+
+/* ----------------------------------------------------------- letra de caneta */
+.pl-linha :is(h1, h2, .pl-area b, .pl-card-h h2, .pl-cf-v, .pl-focus .pl-tm, .pl-h2, .pl-hello, .pl-hstat b, .pl-ld-t > b, .pl-lv-t, .pl-na-ti, .pl-q-solta b, .pl-rs-txt, .pl-serif, .pl-sg-n b, .pl-tile .pl-tn, .pl-top h1, .pl-top3 .pl-n, .pl-big, .serifa, .pl-porque) {
+  font-weight: 600;
+  font-style: normal;
+  letter-spacing: 0;
+}
+.pl-linha :is(.pl-hello em, .pl-porque, .pl-top h1 em) { font-style: normal; }
+/* rótulos: sem caixa alta, na letra do texto */
+.pl-linha .pl-label { font: 700 12.5px/1.1 var(--font-text); letter-spacing: 0.01em; text-transform: none; }
+.pl-linha .pl-kbd { font-family: var(--font-text); }
+
+/* ------------------------------------------------- linha ondulada sob títulos */
+.pl-linha :is(.pl-card-h h2, .pl-top h1) { position: relative; padding-bottom: 5px; }
+.pl-linha :is(.pl-card-h h2, .pl-top h1)::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  width: min(74px, 70%);
+  height: 7px;
+  background: var(--accent);
+  opacity: 0.55;
+  -webkit-mask: var(--onda) no-repeat 0 0 / 100% 100%;
+  mask: var(--onda) no-repeat 0 0 / 100% 100%;
+}
+.pl-linha .pl-top h1::after { width: min(120px, 60%); height: 9px; bottom: -2px; }
+
+/* --------------------------------------- cartões com borda fina de caneta */
+.pl-linha .pl-card { border: 1.2px solid var(--line); }
+.pl-linha .pl-hb.on { border: 1.6px dashed var(--hb-forte); }
+
+/* ----------------------------------------------------------------- logo */
+.pl-linha .pl-logo {
+  display: block;
+  width: 116px;
+  height: 42px;
+  padding: 0;
+  margin: 0 12px 10px;
+  flex: none;
+  font-size: 0;
+  background: var(--accent);
+  -webkit-mask: url("/planner/logo-claro.svg") no-repeat 0 50% / contain;
+  mask: url("/planner/logo-claro.svg") no-repeat 0 50% / contain;
+}
+.pl-linha .pl-logo i { display: none; }
+.pl-linha .pl-mtop .pl-logo { width: 104px; height: 40px; margin: 0; }
+/* telas baixas (notebook 900 px): o menu inteiro cabe sem rolar */
+@media (min-width: 1024px) and (max-height: 960px) {
+  .pl-linha .pl-side .pl-nav a { height: 33px; }
+}
+
+/* ------------------------------------------- paisagem: papel e tinta (v5 Linha) */
+.pl-linha .pl-hero .pl-hello { color: var(--hero-tinta); }
+.pl-linha .pl-hero :is(.pl-tagline, .pl-live) { color: var(--hero-tinta-2); }
+.pl-linha .pl-hero .pl-live i { background: var(--now); }
+.pl-linha .pl-hero .pl-glass { background: var(--glass); border-color: var(--glass-line); color: var(--hero-tinta); }
+.pl-linha .pl-hero .pl-btn-w { background: var(--accent); color: var(--on-accent); }
+.pl-linha .pl-hero { border: 1.2px solid var(--line); }
+.pl-linha .pl-hero[data-fase="noite"] { --hero-veu: #101810; --hero-tinta: #edf0e1; --hero-tinta-2: #c9d3bd; }
+.pl-linha .pl-hero[data-fase="noite"] .pl-btn-w { background: #edf0e1; color: #22301f; }
+.pl-linha .pl-hero-in { grid-template-columns: minmax(0, 1fr); }
+.pl-linha .pl-hero .pl-hello { margin-top: 6px; }
+@media (max-width: 760px) {
+  .pl-linha .pl-hero, .pl-linha .pl-hero-in { min-height: 158px; }
+  .pl-linha .pl-hero .pl-land::after { --a: 55%; --z: 100%; }
+}
+
+/* ------------------------------------------- Meu ano: a Biblioteca embaixo */
+.pl-top-secao { margin-top: calc(var(--gap-grid) * 2.2); scroll-margin-top: 20px; }
+@media (max-width: 1023px) { .pl-top-secao { scroll-margin-top: 84px; } }
+.pl-linha .pl-h1-secao { font: 600 calc(40px * var(--fator, 1))/1 var(--font-display); position: relative; padding-bottom: 5px; }
+.pl-linha .pl-h1-secao::after { content: ""; position: absolute; left: 0; bottom: -3px; width: 96px; height: 8px; background: var(--accent); opacity: 0.55; -webkit-mask: var(--onda) no-repeat 0 0 / 100% 100%; mask: var(--onda) no-repeat 0 0 / 100% 100%; }
+
+/* ------------------------------------------------------ livro em pé, em 3D */
+.pl-livro3d { display: inline-block; perspective: 700px; padding-right: var(--esp, 20px); }
+.pl-livro3d-in { position: relative; display: block; transform-style: preserve-3d; transform: rotateY(-32deg); transition: transform var(--dur-3) var(--ease-out); }
+.pl-ld-c:hover .pl-livro3d-in, .pl-ld-c:focus-visible .pl-livro3d-in { transform: rotateY(-10deg); }
+.pl-livro3d-in > svg { display: block; border-radius: 2px 6px 6px 2px; box-shadow: 10px 14px 22px -10px rgba(20, 30, 20, 0.45); }
+.pl-livro3d-pag {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: calc(100% - 2px);
+  width: var(--esp, 20px);
+  transform-origin: left center;
+  transform: rotateY(90deg);
+  background: repeating-linear-gradient(90deg, #f4efdf 0 2px, #e3dcc6 2px 3px);
+  border-radius: 0 2px 2px 0;
+}
+@media (prefers-reduced-motion: reduce) { .pl-livro3d-in { transition: none; } }
+
+/* ------------------------------------------------ estante de madeira em 3D */
+.pl-est3 { overflow-x: auto; overflow-y: hidden; padding: 18px 4px 6px; margin: 0 -4px; scrollbar-width: thin; }
+.pl-est3-in { position: relative; display: flex; align-items: flex-end; gap: 26px; min-height: 236px; padding: 0 22px 46px; min-width: min-content; }
+.pl-est3-in::before {
+  /* tábua: frente e o tampo visto de cima */
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 30px;
+  height: 16px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--mel-forte) 70%, #fff) 0 5px, var(--mel-forte) 5px 100%);
+  border-radius: 3px;
+  box-shadow: 0 12px 16px -10px rgba(20, 20, 10, 0.4);
+}
+.pl-est3-g { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; margin-bottom: -4px; }
+.pl-est3-ls { display: flex; align-items: flex-end; gap: 2px; padding-right: 8px; }
+.pl-est3-g small { position: absolute; top: calc(100% + 22px); left: 2px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.pl-lb3 {
+  position: relative;
+  width: var(--w, 34px);
+  height: var(--h, 170px);
+  margin-top: 8px;
+  background: var(--c);
+  color: #fff;
+  border-radius: 3px 3px 1px 1px;
+  box-shadow: inset 3px 0 0 rgba(255, 255, 255, 0.16), inset -5px 0 0 rgba(0, 0, 0, 0.18), inset 0 14px 0 -10px rgba(255, 255, 255, 0.3), inset 0 -18px 0 -14px rgba(0, 0, 0, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(var(--rot, 0deg));
+  transform-origin: bottom left;
+  transition: transform var(--dur-2) var(--ease-out);
+}
+.pl-lb3::before {
+  /* tampo: as páginas vistas de cima */
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -6px;
+  height: 6px;
+  background: linear-gradient(90deg, var(--c) 0 2px, #f1ead6 2px calc(100% - 2px), var(--c) calc(100% - 2px));
+  transform: skewX(-45deg);
+  transform-origin: bottom left;
+}
+.pl-lb3::after {
+  /* lateral da capa */
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 100%;
+  width: 6px;
+  height: 100%;
+  background: color-mix(in srgb, var(--c) 72%, #000);
+  transform: skewY(-45deg);
+  transform-origin: left top;
+}
+.pl-lb3:hover, .pl-lb3:focus-visible { transform: translateY(-8px) rotate(var(--rot, 0deg)); }
+.pl-lb3 span { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-height: 88%; }
+.pl-est3-vaso { position: relative; z-index: 1; margin-left: auto; margin-bottom: -6px; flex: none; }
+.pl-est3-vazio { align-self: center; margin: 0 auto 30px; }
+@media (prefers-reduced-motion: reduce) { .pl-lb3 { transition: none; } }
+
+/* ----------------------------------------------- Notas: o editor vai até embaixo */
+@media (min-width: 761px) {
+  .pl-linha .pl-na { min-height: calc(100svh - 230px); }
+  .pl-linha .pl-nt { min-height: 132px; }
+}

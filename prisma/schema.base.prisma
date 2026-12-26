@@ -1,0 +1,1251 @@
+// Fonte do banco. NÃO edite prisma/schema.prisma: ele é gerado deste arquivo
+// por scripts/db.mjs, trocando __PROVEDOR__ por "sqlite" ou "postgresql"
+// conforme a DATABASE_URL. Por isso não há enum, Json, lista nem Decimal aqui:
+// tudo precisa funcionar igual nos dois bancos. Dinheiro sempre em centavos (Int).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "__PROVEDOR__"
+}
+
+/// Quem entra no painel.
+model Usuario {
+  id           String   @id @default(cuid())
+  nome         String
+  email        String   @unique
+  senhaHash    String
+  /// Sobe a cada troca de senha: derruba as sessões antigas.
+  versaoSessao Int      @default(1)
+  criadoEm     DateTime @default(now())
+  tokens       TokenSenha[]
+}
+
+/// Link de "esqueci a senha" (só o hash fica guardado).
+model TokenSenha {
+  id        String    @id @default(cuid())
+  usuarioId String
+  usuario   Usuario   @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  hash      String    @unique
+  expiraEm  DateTime
+  usadoEm   DateTime?
+}
+
+/// Todas as configurações (checkout, WhatsApp, Rastro, e-mail...).
+/// Valor em JSON; chaves secretas ficam cifradas (AES-256-GCM).
+model Config {
+  chave        String   @id
+  valor        String
+  atualizadoEm DateTime @updatedAt
+}
+
+/// Um negócio da prospecção: o registro central.
+model Negocio {
+  id                 String    @id @default(cuid())
+  nome               String
+  /// Só dígitos, com DDD e código do país (ex.: 5511987654321).
+  whatsapp           String?
+  telefone           String?
+  cidade             String?
+  categoria          String?
+  endereco           String?
+  site               String?
+  instagram          String?
+  nota               Float?
+  avaliacoes         Int?
+  linkMaps           String?
+  placeId            String?
+  foto               String?
+  /// rastro, manual, api, importacao
+  origem             String    @default("manual")
+  /// ENCONTRADO | PREVIA_PRONTA | CONTATADO | RESPONDEU | FECHADO | DESCARTADO
+  etapa              String    @default("ENCONTRADO")
+  etapaEm            DateTime?
+  /// Centavos.
+  valorFechado       Int?
+  motivoDescarte     String?
+  observacoes        String?
+  whatsappJid        String?
+  semWhatsapp        Boolean   @default(false)
+  respostaAutomatica Boolean   @default(false)
+  conversaPausada    Boolean   @default(false)
+  contatadoEm        DateTime?
+  criadoEm           DateTime  @default(now())
+  atualizadoEm       DateTime  @updatedAt
+  eventos            Evento[]
+  previas            Previa[]
+  cobrancas          Cobranca[]
+  cliente            Cliente?
+
+  @@index([etapa])
+  @@index([whatsapp])
+  @@index([placeId])
+  @@index([criadoEm])
+}
+
+/// Tudo que acontece com um negócio. A conversa é a sequência de
+/// MENSAGEM_ENVIADA / RESPOSTA_RECEBIDA.
+model Evento {
+  id         String   @id @default(cuid())
+  negocioId  String
+  negocio    Negocio  @relation(fields: [negocioId], references: [id], onDelete: Cascade)
+  /// RASTRO | PREVIAS | CONVERSA | CHECKOUT | VOCE | AGENTE
+  agente     String
+  /// BUSCA | NEGOCIO_CRIADO | PREVIA_GERADA | MENSAGEM_ENVIADA | RESPOSTA_RECEBIDA | ETAPA_MUDOU | COBRANCA | PAGAMENTO | NOTA
+  tipo       String
+  texto      String
+  /// Id da mensagem no provedor de WhatsApp (evita gravar duas vezes).
+  externoId  String?  @unique
+  porAgente  Boolean  @default(false)
+  automatica Boolean  @default(false)
+  agenteNome String?
+  criadoEm   DateTime @default(now())
+
+  @@index([negocioId, criadoEm])
+  @@index([criadoEm])
+}
+
+/// Modelo de prévia: um HTML importado com marcações {{variavel}}.
+model Modelo {
+  id           String   @id @default(cuid())
+  nome         String
+  slug         String   @unique
+  html         String
+  /// [{ de: "texto original", para: "nome" }]: troca feita além das {{marcações}}.
+  trocas       String   @default("[]")
+  ativo        Boolean  @default(true)
+  criadoEm     DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+  previas      Previa[]
+}
+
+/// Página gerada de um modelo para um negócio. Pública em /p/{slug}.
+model Previa {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  modeloId  String
+  modelo    Modelo   @relation(fields: [modeloId], references: [id], onDelete: Cascade)
+  negocioId String
+  negocio   Negocio  @relation(fields: [negocioId], references: [id], onDelete: Cascade)
+  /// Valores que sobrescrevem os do negócio: { "nome": "...", "slogan": "..." }.
+  valores   String   @default("{}")
+  /// RASCUNHO | ENVIADA | APROVADA | DESCARTADA
+  status    String   @default("RASCUNHO")
+  visitas   Int      @default(0)
+  vistaEm   DateTime?
+  criadoEm  DateTime @default(now())
+  expiraEm  DateTime
+
+  @@index([negocioId])
+}
+
+/// O que nunca pode sair num texto (mensagem, prévia, copy).
+model ItemListaNegra {
+  id           String   @id @default(cuid())
+  termo        String
+  /// PALAVRA | FRASE | REGEX | REGRA
+  tipo         String   @default("PALAVRA")
+  substituicao String?
+  motivo       String?
+  ativo        Boolean  @default(true)
+  criadoEm     DateTime @default(now())
+
+  @@unique([tipo, termo])
+}
+
+/// Skill de agente (SKILL.md). Vem da pasta skills/, de um repositório do GitHub ou da API.
+model Skill {
+  id           String   @id @default(cuid())
+  slug         String   @unique
+  nome         String
+  descricao    String
+  conteudo     String
+  /// [{ nome, conteudo }]
+  referencias  String   @default("[]")
+  ativa        Boolean  @default(true)
+  /// pasta | github | api | painel
+  origem       String   @default("painel")
+  fonte        String?
+  criadoEm     DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+}
+
+/// Chave de API para agentes externos (Claude Code, Codex, n8n...). Só o hash fica guardado.
+model ChaveApi {
+  id          String    @id @default(cuid())
+  nome        String
+  prefixo     String
+  hash        String    @unique
+  /// Permissões separadas por vírgula (ver src/lib/permissoes.ts). Padrão: só consultar.
+  permissoes  String    @default("ler")
+  ativa       Boolean   @default(true)
+  ultimoUsoEm DateTime?
+  criadoEm    DateTime  @default(now())
+}
+
+/// Link de pagamento. Abre em /pagar/{token} com o provedor ligado.
+model Cobranca {
+  id            String    @id @default(cuid())
+  token         String    @unique
+  titulo        String
+  descricao     String?
+  /// Centavos.
+  valor         Int
+  email         String?
+  nomeCliente   String?
+  /// mercadopago | stripe | asaas | pix_manual
+  provedor      String
+  /// ABERTA | PENDENTE | PAGA | CANCELADA | EXPIRADA
+  status        String    @default("ABERTA")
+  externoId     String?
+  urlPagamento  String?
+  pixCopiaCola  String?
+  negocioId     String?
+  negocio       Negocio?  @relation(fields: [negocioId], references: [id], onDelete: SetNull)
+  agenteNome    String?
+  criadoEm      DateTime  @default(now())
+  pagaEm        DateTime?
+  expiraEm      DateTime
+  fatura        Fatura?
+
+  @@index([status, criadoEm])
+  @@index([externoId])
+}
+
+// ============================================================ Studio
+// Depois que o negócio fecha: cliente, projetos, mensalidades e contratos.
+// Datas sem hora (vencimento, domínio, entrega) ficam ao meio-dia UTC do dia.
+
+/// Cliente do studio: veio da esteira (negocioId) ou foi cadastrado à mão.
+model Cliente {
+  id           String        @id @default(cuid())
+  nome         String
+  empresa      String?
+  /// Só dígitos, com DDD e código do país.
+  whatsapp     String?
+  email        String?
+  /// CPF ou CNPJ.
+  documento    String?
+  endereco     String?
+  cidade       String?
+  observacoes  String?
+  /// ATIVO | PAUSADO | CANCELADO
+  status       String        @default("ATIVO")
+  negocioId    String?       @unique
+  negocio      Negocio?      @relation(fields: [negocioId], references: [id], onDelete: SetNull)
+  criadoEm     DateTime      @default(now())
+  atualizadoEm DateTime      @updatedAt
+  notas        NotaCliente[]
+  projetos     Projeto[]
+  mensalidades Mensalidade[]
+  faturas      Fatura[]
+  contratos    Contrato[]
+  demandas     Demanda[]
+  recorrentes  DemandaRecorrente[]
+  canais       Canal[]
+
+  @@index([status])
+}
+
+/// Linha do tempo do cliente.
+model NotaCliente {
+  id        String   @id @default(cuid())
+  clienteId String
+  cliente   Cliente  @relation(fields: [clienteId], references: [id], onDelete: Cascade)
+  texto     String
+  criadoEm  DateTime @default(now())
+
+  @@index([clienteId, criadoEm])
+}
+
+/// Um trabalho entregue ou em andamento: site, automação ou sistema.
+model Projeto {
+  id               String        @id @default(cuid())
+  clienteId        String
+  cliente          Cliente       @relation(fields: [clienteId], references: [id], onDelete: Cascade)
+  nome             String
+  /// SITE | AUTOMACAO | SISTEMA | OUTRO
+  tipo             String        @default("SITE")
+  /// ORCAMENTO | EM_ANDAMENTO | ENTREGUE | PAUSADO | ENCERRADO
+  status           String        @default("EM_ANDAMENTO")
+  /// Endereço testado pelo monitoramento (site, sistema ou webhook de saúde).
+  url              String?
+  /// Hospedagem, plataforma ou ferramenta (Hostinger, WordPress, n8n...).
+  plataforma       String?
+  dominio          String?
+  dominioVenceEm   DateTime?
+  prazo            DateTime?
+  entregueEm       DateTime?
+  /// Centavos.
+  valorImplantacao Int           @default(0)
+  observacoes      String?
+  monitorar        Boolean       @default(true)
+  /// NO_AR | FORA (null = nunca testado)
+  situacao         String?
+  ultimoHttp       Int?
+  ultimoMs         Int?
+  ultimoErro       String?
+  checadoEm        DateTime?
+  situacaoDesde    DateTime?
+  criadoEm         DateTime      @default(now())
+  atualizadoEm     DateTime      @updatedAt
+  checagens        Checagem[]
+  incidentes       Incidente[]
+  mensalidades     Mensalidade[]
+  faturas          Fatura[]
+  despesas         Despesa[]
+  despesasFixas    DespesaFixa[]
+  demandas         Demanda[]
+  recorrentes      DemandaRecorrente[]
+
+  @@index([clienteId])
+  @@index([monitorar, checadoEm])
+}
+
+/// Resultado de cada teste do monitoramento (guardado por 30 dias).
+model Checagem {
+  id        String   @id @default(cuid())
+  projetoId String
+  projeto   Projeto  @relation(fields: [projetoId], references: [id], onDelete: Cascade)
+  ok        Boolean
+  http      Int?
+  ms        Int?
+  erro      String?
+  criadoEm  DateTime @default(now())
+
+  @@index([projetoId, criadoEm])
+  @@index([criadoEm])
+}
+
+/// Período em que um projeto ficou fora do ar.
+model Incidente {
+  id        String    @id @default(cuid())
+  projetoId String
+  projeto   Projeto   @relation(fields: [projetoId], references: [id], onDelete: Cascade)
+  inicio    DateTime
+  fim       DateTime?
+  erro      String?
+
+  @@index([projetoId, inicio])
+}
+
+/// Valor que se repete todo mês. Vira uma Fatura por mês, sozinha e nunca em dobro.
+model Mensalidade {
+  id            String    @id @default(cuid())
+  clienteId     String
+  cliente       Cliente   @relation(fields: [clienteId], references: [id], onDelete: Cascade)
+  projetoId     String?
+  projeto       Projeto?  @relation(fields: [projetoId], references: [id], onDelete: SetNull)
+  descricao     String    @default("Mensalidade")
+  /// Centavos.
+  valor         Int
+  /// 1 a 31 (31 em fevereiro vira o último dia).
+  diaVencimento Int
+  inicio        DateTime
+  fim           DateTime?
+  /// ATIVA | PAUSADA | ENCERRADA
+  status        String    @default("ATIVA")
+  criadoEm      DateTime  @default(now())
+  atualizadoEm  DateTime  @updatedAt
+  faturas       Fatura[]
+
+  @@index([clienteId])
+}
+
+/// O que o cliente deve: mensalidade do mês, implantação ou avulsa.
+model Fatura {
+  id            String       @id @default(cuid())
+  clienteId     String
+  cliente       Cliente      @relation(fields: [clienteId], references: [id], onDelete: Cascade)
+  mensalidadeId String?
+  mensalidade   Mensalidade? @relation(fields: [mensalidadeId], references: [id], onDelete: SetNull)
+  projetoId     String?
+  projeto       Projeto?     @relation(fields: [projetoId], references: [id], onDelete: SetNull)
+  /// MENSALIDADE | IMPLANTACAO | AVULSA
+  tipo          String       @default("AVULSA")
+  descricao     String
+  /// Centavos.
+  valor         Int
+  vencimento    DateTime
+  /// Mês de referência da mensalidade: "2026-11".
+  competencia   String?
+  /// PENDENTE | PAGA | CANCELADA
+  status        String       @default("PENDENTE")
+  pagaEm        DateTime?
+  /// pix | cartao | boleto | dinheiro | transferencia | link
+  forma         String?
+  observacoes   String?
+  /// Link de pagamento gerado para esta fatura (pago no checkout = fatura paga).
+  cobrancaId    String?      @unique
+  cobranca      Cobranca?    @relation(fields: [cobrancaId], references: [id], onDelete: SetNull)
+  criadoEm      DateTime     @default(now())
+  atualizadoEm  DateTime     @updatedAt
+
+  @@unique([mensalidadeId, competencia])
+  @@index([status, vencimento])
+  @@index([clienteId])
+}
+
+/// Contrato de prestação de serviço. Os campos ficam em JSON; o PDF sai pela impressão.
+model Contrato {
+  id           String   @id @default(cuid())
+  clienteId    String?
+  cliente      Cliente? @relation(fields: [clienteId], references: [id], onDelete: SetNull)
+  titulo       String
+  dados        String   @default("{}")
+  criadoEm     DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+}
+
+/// Quem trabalha com o studio (design, dev, redação...). Recebe por projeto.
+model Freela {
+  id           String        @id @default(cuid())
+  nome         String
+  /// O que faz: "Designer", "Dev front"...
+  funcao       String?
+  /// Só dígitos, com DDD e código do país.
+  whatsapp     String?
+  email        String?
+  /// Chave Pix para pagar.
+  pix          String?
+  documento    String?
+  observacoes  String?
+  ativo        Boolean       @default(true)
+  criadoEm     DateTime      @default(now())
+  atualizadoEm DateTime      @updatedAt
+  despesas     Despesa[]
+  fixas        DespesaFixa[]
+}
+
+/// Conta que se repete (VPS, Claude, contador, licença anual). Vira uma Despesa por mês ou por ano, sozinha e nunca em dobro.
+model DespesaFixa {
+  id            String    @id @default(cuid())
+  descricao     String
+  /// IMPOSTO | INFRA | ASSINATURA | LICENCA | FREELA | SERVICOS | MARKETING | OUTRO
+  categoria     String    @default("ASSINATURA")
+  /// Quem cobra: Hostinger, Anthropic, contador...
+  fornecedor    String?
+  /// Centavos.
+  valor         Int
+  /// MENSAL | ANUAL
+  frequencia    String    @default("MENSAL")
+  /// 1 a 31 (31 em fevereiro vira o último dia).
+  diaVencimento Int
+  /// 1 a 12, só no anual.
+  mesVencimento Int?
+  /// Cai sozinha no cartão ou débito: vira paga no dia do vencimento.
+  automatica    Boolean   @default(false)
+  /// pix | cartao | boleto | dinheiro | transferencia | debito
+  forma         String?
+  freelaId      String?
+  freela        Freela?   @relation(fields: [freelaId], references: [id], onDelete: SetNull)
+  projetoId     String?
+  projeto       Projeto?  @relation(fields: [projetoId], references: [id], onDelete: SetNull)
+  inicio        DateTime
+  fim           DateTime?
+  /// ATIVA | PAUSADA | ENCERRADA
+  status        String    @default("ATIVA")
+  observacoes   String?
+  criadoEm      DateTime  @default(now())
+  atualizadoEm  DateTime  @updatedAt
+  despesas      Despesa[]
+
+  @@index([status])
+}
+
+/// Conta a pagar: imposto, infraestrutura, assinatura, licença, freela...
+model Despesa {
+  id            String       @id @default(cuid())
+  descricao     String
+  /// IMPOSTO | INFRA | ASSINATURA | LICENCA | FREELA | SERVICOS | MARKETING | OUTRO
+  categoria     String       @default("OUTRO")
+  fornecedor    String?
+  /// Centavos.
+  valor         Int
+  vencimento    DateTime
+  /// Mês de referência da conta fixa: "2026-11".
+  competencia   String?
+  /// PENDENTE | PAGA | CANCELADA
+  status        String       @default("PENDENTE")
+  pagaEm        DateTime?
+  forma         String?
+  /// Cai sozinha no cartão ou débito.
+  automatica    Boolean      @default(false)
+  despesaFixaId String?
+  despesaFixa   DespesaFixa? @relation(fields: [despesaFixaId], references: [id], onDelete: SetNull)
+  freelaId      String?
+  freela        Freela?      @relation(fields: [freelaId], references: [id], onDelete: SetNull)
+  projetoId     String?
+  projeto       Projeto?     @relation(fields: [projetoId], references: [id], onDelete: SetNull)
+  /// Imposto estimado do faturamento deste mês ("2026-10"). Um por mês.
+  impostoDe     String?      @unique
+  /// Valor mexido à mão (o imposto estimado para de se recalcular).
+  ajustada      Boolean      @default(false)
+  observacoes   String?
+  criadoEm      DateTime     @default(now())
+  atualizadoEm  DateTime     @updatedAt
+
+  @@unique([despesaFixaId, competencia])
+  @@index([status, vencimento])
+  @@index([projetoId])
+  @@index([freelaId])
+}
+
+/// Registro das mudanças feitas pela API (quem, o quê, quando). Guardado por 90 dias.
+model Atividade {
+  id       String   @id @default(cuid())
+  quem     String
+  chaveId  String?
+  metodo   String
+  caminho  String
+  status   Int
+  criadoEm DateTime @default(now())
+
+  @@index([criadoEm])
+  @@index([chaveId, criadoEm])
+}
+
+/// Demanda: o que precisa ser feito, por quem e até quando.
+model Demanda {
+  id           String             @id @default(cuid())
+  titulo       String
+  descricao    String?
+  clienteId    String?
+  cliente      Cliente?           @relation(fields: [clienteId], references: [id], onDelete: SetNull)
+  projetoId    String?
+  projeto      Projeto?           @relation(fields: [projetoId], references: [id], onDelete: SetNull)
+  responsavel  String
+  /// Dia sem hora (meio-dia UTC).
+  prazo        DateTime?
+  /// BAIXA | NORMAL | ALTA | URGENTE
+  prioridade   String             @default("NORMAL")
+  /// A_FAZER | FAZENDO | AGUARDANDO_CLIENTE | FEITA | CANCELADA
+  status       String             @default("A_FAZER")
+  concluidaEm  DateTime?
+  recorrenteId String?
+  recorrente   DemandaRecorrente? @relation(fields: [recorrenteId], references: [id], onDelete: SetNull)
+  /// Dia da ocorrência da recorrente (AAAA-MM-DD): segura duplicatas.
+  ocorrencia   String?
+  criadaPor    String
+  /// Área da Central (ids em src/lib/central-tipos.ts). Vazio = deduz (cliente/projeto = Empresa).
+  area         String?
+  /// Projeto pessoal dentro da área (ex.: Projeto exemplo). Não é o Projeto de cliente.
+  frente       String?
+  /// Por que precisa da dona: APROVAR | LOGIN | RESPONDER | FAZER_A_MAO
+  motivoDona    String?
+  /// O que a dona precisa fazer, em uma frase.
+  oQueFazer    String?
+  /// Link direto para resolver (site, arquivo, conversa).
+  link         String?
+  /// Central: lugar nas "3 principais" (1 a 3). Vale só no dia de destaqueDia.
+  destaque     Int?
+  /// Dia (AAAA-MM-DD) em que o destaque vale.
+  destaqueDia  String?
+  /// De onde veio o pedido para a dona: EQUIPE | ENTRADA | DINHEIRO. Vazio = deduz.
+  origem       String?
+  blocos       BlocoDia[]
+  entradas     Entrada[]
+  eventos      DemandaEvento[]
+  criadoEm     DateTime           @default(now())
+  atualizadoEm DateTime           @updatedAt
+
+  @@unique([recorrenteId, ocorrencia])
+  @@index([status, prazo])
+  @@index([clienteId])
+  @@index([responsavel])
+  @@index([area])
+}
+
+/// Entrada da central: o que a dona sobe (frase, link, foto do caderno, arquivo).
+/// A equipe faz a triagem e diz o que virou (tarefa, nota ou arquivo).
+model Entrada {
+  id             String   @id @default(cuid())
+  texto          String?
+  /// Pessoal | Empresa (opcional)
+  area           String?
+  /// NOVA | EM_TRIAGEM | VIROU_TAREFA | VIROU_NOTA | ARQUIVADA
+  situacao       String   @default("NOVA")
+  /// O que virou e onde (texto livre da equipe).
+  resultado      String?
+  demandaId      String?
+  demanda        Demanda? @relation(fields: [demandaId], references: [id], onDelete: SetNull)
+  arquivoNome    String?
+  arquivoTipo    String?
+  arquivoExt     String?
+  arquivoTamanho Int?
+  /// O arquivo fica no banco (até 15 MB): vale em qualquer hospedagem.
+  arquivoDados   Bytes?
+  criadaPor      String
+  triadaPor      String?
+  /// Central: "nota" = nota do dia escrita no Hoje. Vazio = item comum.
+  origem         String?
+  criadoEm       DateTime @default(now())
+  atualizadoEm   DateTime @updatedAt
+
+  @@index([situacao, criadoEm])
+}
+
+/// Financeiro pessoal da dona (separado do da empresa). Valor em centavos.
+model LancamentoPessoal {
+  id           String    @id @default(cuid())
+  /// ENTRADA | SAIDA
+  tipo         String
+  descricao    String
+  categoria    String
+  valor        Int
+  /// Dia sem hora (meio-dia UTC).
+  vencimento   DateTime
+  pagoEm       DateTime?
+  criadoPor    String
+  criadoEm     DateTime  @default(now())
+  atualizadoEm DateTime  @updatedAt
+
+  @@index([vencimento])
+}
+
+/// Entrega que se repete (social media, manutenção): gera a demanda sozinha.
+model DemandaRecorrente {
+  id           String    @id @default(cuid())
+  titulo       String
+  descricao    String?
+  clienteId    String?
+  cliente      Cliente?  @relation(fields: [clienteId], references: [id], onDelete: SetNull)
+  projetoId    String?
+  projeto      Projeto?  @relation(fields: [projetoId], references: [id], onDelete: SetNull)
+  responsavel  String
+  prioridade   String    @default("NORMAL")
+  /// SEMANAL | QUINZENAL | MENSAL
+  frequencia   String    @default("MENSAL")
+  /// 1 = segunda ... 7 = domingo (semanal e quinzenal)
+  diaSemana    Int?
+  /// 1-31 (mensal)
+  diaMes       Int?
+  /// Quantos dias antes do prazo a demanda aparece.
+  antecedencia Int       @default(3)
+  /// Primeira ocorrência (quinzenal conta a partir daqui).
+  inicio       DateTime
+  ativa        Boolean   @default(true)
+  criadaPor    String
+  demandas     Demanda[]
+  criadoEm     DateTime  @default(now())
+}
+
+/// Histórico da demanda: quem criou, o que mudou e as anotações.
+model DemandaEvento {
+  id        String   @id @default(cuid())
+  demandaId String
+  demanda   Demanda  @relation(fields: [demandaId], references: [id], onDelete: Cascade)
+  quem      String
+  /// CRIOU | MUDOU | NOTA
+  tipo      String
+  texto     String
+  criadoEm  DateTime @default(now())
+
+  @@index([demandaId, criadoEm])
+}
+
+/// Canal de marketing acompanhado: site, Analytics, Search Console, Instagram, TikTok...
+/// Marca STUDIO (o seu negócio), PESSOAL (você) ou CLIENTE (com clienteId).
+model Canal {
+  id             String    @id @default(cuid())
+  marca          String    @default("STUDIO")
+  clienteId      String?
+  cliente        Cliente?  @relation(fields: [clienteId], references: [id], onDelete: Cascade)
+  /// Ver src/lib/marketing-tipos.ts (SITE, GOOGLE_ANALYTICS, SEARCH_CONSOLE, INSTAGRAM...)
+  tipo           String
+  nome           String
+  /// Link do perfil ou do site.
+  endereco       String?
+  /// Identificador na plataforma: ID da propriedade do GA4, propriedade do Search Console, @ do YouTube.
+  externoId      String?
+  ativo          Boolean   @default(true)
+  ultimaColetaEm DateTime?
+  ultimoErro     String?
+  /// JSON com o último diagnóstico (melhorias sugeridas do PageSpeed).
+  detalhes       String?
+  observacoes    String?
+  metricas       Metrica[]
+  criadoEm       DateTime  @default(now())
+
+  @@index([marca, clienteId])
+}
+
+/// Valor de uma métrica num dia (um por canal, métrica e dia).
+model Metrica {
+  id       String   @id @default(cuid())
+  canalId  String
+  canal    Canal    @relation(fields: [canalId], references: [id], onDelete: Cascade)
+  chave    String
+  /// Meio-dia UTC do dia.
+  dia      DateTime
+  valor    Float
+  /// manual | pagespeed | ga4 | gsc | youtube | api:<nome da chave>
+  origem   String
+  criadoEm DateTime @default(now())
+
+  @@unique([canalId, chave, dia])
+  @@index([canalId, dia])
+}
+
+/// Banco de ideias de conteúdo.
+model Ideia {
+  id           String    @id @default(cuid())
+  titulo       String
+  descricao    String?
+  /// Minha marca, Pessoal... (texto livre, ver src/lib/conteudo.ts)
+  marca        String?
+  rede         String?
+  formato      String?
+  tema         String?
+  /// PAINEL | OBSIDIAN | AGENTE | DISCORD | OUTRO
+  fonte        String    @default("PAINEL")
+  /// Nota do Obsidian, link ou mensagem de onde veio.
+  fonteRef     String?
+  /// IDEIA | A_FAZER | EM_ANDAMENTO | FEITA | DESCARTADA
+  status       String    @default("IDEIA")
+  responsavel  String?
+  criadaPor    String
+  /// Segura duplicatas quando o mesmo agente sobe a mesma ideia duas vezes.
+  chaveExterna String?   @unique
+  posts        Post[]
+  eventos      ConteudoEvento[]
+  criadoEm     DateTime  @default(now())
+  atualizadoEm DateTime  @updatedAt
+
+  @@index([status])
+}
+
+/// Um post: uma publicação em uma rede, com legenda, mídia, data e passos.
+model Post {
+  id           String    @id @default(cuid())
+  titulo       String
+  marca        String
+  /// INSTAGRAM | TIKTOK | LINKEDIN | YOUTUBE | X | SUBSTACK | FACEBOOK | BEHANCE | OUTRO
+  rede         String
+  /// @ da conta em que será publicado.
+  conta        String?
+  /// CARROSSEL | REEL | VIDEO | IMAGEM | STORIES | TEXTO | ARTIGO
+  formato      String    @default("IMAGEM")
+  legenda      String?
+  /// Roteiro, créditos, comentário fixado, recados.
+  observacoes  String?
+  tema         String?
+  /// RASCUNHO | EM_PRODUCAO | REVISAR | APROVADO | AGENDADO | POSTADO | FALHOU | CANCELADO
+  status       String    @default("RASCUNHO")
+  /// Instante em que deve ir ao ar (UTC); a tela mostra em São Paulo.
+  publicarEm   DateTime?
+  postadoEm    DateTime?
+  link         String?
+  /// Por que não foi ao ar (status FALHOU).
+  falha        String?
+  responsavel  String?
+  aprovadoPor  String?
+  aprovadoEm   DateTime?
+  ideiaId      String?
+  ideia        Ideia?    @relation(fields: [ideiaId], references: [id], onDelete: SetNull)
+  criadoPor    String
+  chaveExterna String?   @unique
+  midias       Midia[]
+  passos       PostPasso[]
+  numeros      PostNumero[]
+  eventos      ConteudoEvento[]
+  criadoEm     DateTime  @default(now())
+  atualizadoEm DateTime  @updatedAt
+
+  @@index([publicarEm])
+  @@index([status])
+  @@index([marca])
+}
+
+/// Imagem, vídeo ou PDF do post. O arquivo fica em dados/midias/{id}.{ext}.
+model Midia {
+  id        String   @id @default(cuid())
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  nome      String
+  tipo      String
+  extensao  String
+  tamanho   Int
+  ordem     Int      @default(0)
+  /// Capa do vídeo (não entra na sequência do carrossel).
+  capa      Boolean  @default(false)
+  alt       String?
+  miniatura Boolean  @default(false)
+  criadoEm  DateTime @default(now())
+
+  @@index([postId, ordem])
+}
+
+/// Passo do post (texto, arte, revisão, agendar, publicar).
+model PostPasso {
+  id       String    @id @default(cuid())
+  postId   String
+  post     Post      @relation(fields: [postId], references: [id], onDelete: Cascade)
+  texto    String
+  ordem    Int       @default(0)
+  feito    Boolean   @default(false)
+  feitoPor String?
+  feitoEm  DateTime?
+
+  @@index([postId, ordem])
+}
+
+/// Números do post num dia (acumulado até aquele dia).
+model PostNumero {
+  id                String   @id @default(cuid())
+  postId            String
+  post              Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  dia               DateTime
+  visualizacoes     Int?
+  alcance           Int?
+  curtidas          Int?
+  comentarios       Int?
+  compartilhamentos Int?
+  salvamentos       Int?
+  cliques           Int?
+  seguidores        Int?
+  /// Centavos investidos em impulsionamento.
+  investido         Int?
+  origem            String
+  criadoEm          DateTime @default(now())
+
+  @@unique([postId, dia])
+}
+
+/// Histórico de ideias e posts: quem criou, o que mudou e as anotações.
+model ConteudoEvento {
+  id       String   @id @default(cuid())
+  postId   String?
+  post     Post?    @relation(fields: [postId], references: [id], onDelete: Cascade)
+  ideiaId  String?
+  ideia    Ideia?   @relation(fields: [ideiaId], references: [id], onDelete: Cascade)
+  quem     String
+  /// CRIOU | MUDOU | NOTA
+  tipo     String
+  texto    String
+  criadoEm DateTime @default(now())
+
+  @@index([postId, criadoEm])
+  @@index([ideiaId, criadoEm])
+}
+
+// ---------------------------------------------------------------- Central
+// Tudo daqui para baixo é novo e não mexe em nada que já existe.
+
+/// Bloco da linha do tempo do Hoje (arrastável, encaixa em 15 min).
+model BlocoDia {
+  id        String   @id @default(cuid())
+  /// AAAA-MM-DD (dia em São Paulo).
+  dia       String
+  /// Minutos desde 00:00 (ex.: 9h30 = 570).
+  inicio    Int
+  fim       Int
+  titulo    String
+  /// Pessoal | Empresa | Central (opcional).
+  area      String?
+  demandaId String?
+  demanda   Demanda? @relation(fields: [demandaId], references: [id], onDelete: SetNull)
+  criadoPor String
+  criadoEm  DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+
+  @@index([dia])
+}
+
+/// Hábito do canteiro: cada um vira uma flor na paisagem quando é feito no dia.
+model Habito {
+  id        String   @id @default(cuid())
+  nome      String
+  /// check | tempo | conta
+  tipo      String   @default("check")
+  /// Quanto conta como feito: minutos (tempo) ou vezes (conta). 1 para check.
+  meta      Int      @default(1)
+  /// Nome do ícone (lucide).
+  icone     String?
+  /// ceu | broto | lavanda | mel | coral
+  tom       String   @default("broto")
+  /// Texto curto embaixo do nome (ex.: "antes de dormir").
+  detalhe   String?
+  ordem     Int      @default(0)
+  ativo     Boolean  @default(true)
+  marcacoes MarcacaoHabito[]
+  criadoEm  DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+}
+
+/// Quanto do hábito foi feito em um dia.
+model MarcacaoHabito {
+  id       String   @id @default(cuid())
+  habitoId String
+  habito   Habito   @relation(fields: [habitoId], references: [id], onDelete: Cascade)
+  /// AAAA-MM-DD
+  dia      String
+  valor    Int      @default(1)
+  /// v6 ("Pular hoje"): o dia foi pulado de propósito. Não conta como feito e não quebra a sequência.
+  /// Só vale com valor 0; qualquer marcação nova volta para false.
+  pulado   Boolean  @default(false)
+  criadoEm DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+
+  @@unique([habitoId, dia])
+  @@index([dia])
+}
+
+/// Sessão de foco terminada (o timer do Hoje).
+model SessaoFoco {
+  id        String   @id @default(cuid())
+  /// AAAA-MM-DD
+  dia       String
+  inicio    DateTime
+  minutos   Int
+  titulo    String?
+  habitoId  String?
+  criadoEm  DateTime @default(now())
+
+  @@index([dia])
+}
+
+// ------------------------------------------------------------------
+// Central: Saúde, Planos (metas e revisão), Diário, Rotinas e
+// Quadro de visão. Saúde, Diário e Quadro são só da dona do painel: não têm
+// rota em /api/v1 e as páginas conferem quem entrou.
+
+/// Registro de saúde de um dia. Água fica no hábito "Água" (tipo conta).
+model RegistroSaude {
+  id       String   @id @default(cuid())
+  /// AAAA-MM-DD
+  dia      String
+  /// passos | sono | treino | refeicao
+  tipo     String
+  /// passos: quantidade; sono: horas; treino: minutos. Refeição: 0.
+  valor    Float    @default(0)
+  /// treino: o que fazer; refeição: almoco | jantar
+  titulo   String?
+  /// refeição: o prato
+  texto    String?
+  /// treino: já fez?
+  feito    Boolean  @default(false)
+  ordem    Int      @default(0)
+  criadoEm DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+
+  @@index([tipo, dia])
+}
+
+/// Meta de Planos: em etapas ou por um número.
+model Meta {
+  id          String      @id @default(cuid())
+  nome        String
+  porque      String?
+  /// nome do ícone (lucide)
+  icone       String      @default("flag")
+  /// Pessoal | Empresa
+  area        String      @default("Pessoal")
+  /// AAAA-MM (até quando)
+  prazo       String?
+  /// etapas | numero
+  medida      String      @default("etapas")
+  atual       Float       @default(0)
+  alvo        Float?
+  unidade     String?
+  /// ceu | broto | lavanda | mel | coral
+  tom         String      @default("ceu")
+  /// A próxima etapa vira demanda de hoje na área da meta.
+  levarAoHoje Boolean     @default(true)
+  ordem       Int         @default(0)
+  ativa       Boolean     @default(true)
+  concluidaEm DateTime?
+  etapas      EtapaMeta[]
+  criadoEm    DateTime    @default(now())
+  atualizadoEm DateTime   @updatedAt
+}
+
+model EtapaMeta {
+  id        String    @id @default(cuid())
+  metaId    String
+  meta      Meta      @relation(fields: [metaId], references: [id], onDelete: Cascade)
+  texto     String
+  ordem     Int       @default(0)
+  feita     Boolean   @default(false)
+  feitaEm   DateTime?
+  /// Demanda aberta no Hoje para esta etapa (no máximo uma por meta).
+  demandaId String?
+  criadoEm  DateTime  @default(now())
+  /// Etapa da semana: dias em que vai para o Hoje, 0 = domingo … 6 = sábado ("1,3,5").
+  /// Vazio = etapa única (feita uma vez, depois vem a próxima).
+  diasSemana String?
+  /// Desde quando (AAAA-MM-DD) a etapa é da semana: base para contar as sessões esperadas até o prazo.
+  semanalDesde String?
+  sessoes   SessaoEtapa[]
+
+  @@index([metaId, ordem])
+}
+
+/// Cada vez que uma etapa da semana foi feita (no máximo uma por dia).
+model SessaoEtapa {
+  id       String    @id @default(cuid())
+  etapaId  String
+  etapa    EtapaMeta @relation(fields: [etapaId], references: [id], onDelete: Cascade)
+  /// AAAA-MM-DD (horário de Brasília)
+  dia      String
+  /// Tarefa do Hoje que gerou a sessão (para desfazer quando ela é desmarcada).
+  demandaId String?
+  criadoEm DateTime  @default(now())
+
+  @@unique([etapaId, dia])
+  @@index([demandaId])
+}
+
+/// Onde a revisão da semana parou (para parar e voltar depois).
+model RevisaoSemana {
+  id          String    @id @default(cuid())
+  /// AAAA-MM-DD da segunda-feira da semana revisada
+  semana      String    @unique
+  passo       Int       @default(0)
+  /// JSON com as respostas de cada passo
+  respostas   String    @default("{}")
+  concluidaEm DateTime?
+  criadoEm    DateTime  @default(now())
+  atualizadoEm DateTime @updatedAt
+}
+
+/// Diário (só da dona). A revisão grava aqui o "O que deu certo?".
+model EntradaDiario {
+  id       String   @id @default(cuid())
+  /// AAAA-MM-DD
+  dia      String
+  /// nota | deu-certo
+  tipo     String   @default("nota")
+  texto    String
+  criadoEm DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+
+  @@index([dia])
+}
+
+/// Rotina fixa: manhã ou noite.
+model Rotina {
+  id       String        @id @default(cuid())
+  /// manha | noite
+  tipo     String        @unique
+  nome     String
+  /// HH:MM
+  inicio   String
+  /// HH:MM
+  fim      String
+  /// dias da semana em que vale (0 = domingo), ex.: "0123456"
+  dias     String        @default("0123456")
+  avisar   Boolean       @default(false)
+  passos   PassoRotina[]
+  diasFeitos RotinaDia[]
+  criadoEm DateTime      @default(now())
+  atualizadoEm DateTime  @updatedAt
+}
+
+model PassoRotina {
+  id       String  @id @default(cuid())
+  rotinaId String
+  rotina   Rotina  @relation(fields: [rotinaId], references: [id], onDelete: Cascade)
+  titulo   String
+  minutos  Int?
+  ordem    Int     @default(0)
+
+  @@index([rotinaId, ordem])
+}
+
+/// Um dia da rotina. Só nasce quando o primeiro passo é marcado.
+model RotinaDia {
+  id        String    @id @default(cuid())
+  rotinaId  String
+  rotina    Rotina    @relation(fields: [rotinaId], references: [id], onDelete: Cascade)
+  /// AAAA-MM-DD
+  dia       String
+  /// JSON: ids dos passos feitos
+  feitos    String    @default("[]")
+  /// JSON: ids dos passos pulados hoje
+  pulados   String    @default("[]")
+  fechadaEm DateTime?
+  criadoEm  DateTime  @default(now())
+  atualizadoEm DateTime @updatedAt
+
+  @@unique([rotinaId, dia])
+}
+
+/// Item do Quadro de visão (só da dona). A imagem fica em dados/quadro.
+model QuadroItem {
+  id        String   @id @default(cuid())
+  /// imagem | frase
+  tipo      String
+  /// nome do arquivo em dados/quadro (sem a extensão .webp)
+  arquivo   String?
+  largura0  Int?
+  altura0   Int?
+  texto     String?
+  legenda   String?
+  /// frase: ceu | broto | lavanda | mel | coral
+  tom       String?
+  /// posição e largura em % do quadro
+  x         Float    @default(40)
+  y         Float    @default(30)
+  largura   Float    @default(22)
+  /// graus, de -4 a 4
+  rotacao   Float    @default(0)
+  z         Int      @default(1)
+  criadoEm  DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+}
+
+/// Projeto dentro de uma área da Central (ex.: Empresa › Projeto exemplo). Os que já
+/// nascem com a área ficam em FRENTES (central-tipos.ts); estes a dona cria.
+model ProjetoArea {
+  id        String   @id @default(cuid())
+  /// Pessoal | Empresa
+  area      String
+  nome      String
+  descricao String?
+  ativo     Boolean  @default(true)
+  criadoPor String
+  criadoEm  DateTime @default(now())
+
+  @@unique([area, nome])
+}
+
+/// Fluxo de caixa de uma empresa da Central.
+/// Só a dona do painel vê e mexe; fica fora da API dos agentes.
+model LancamentoArea {
+  id           String    @id @default(cuid())
+  area         String
+  /// Projeto dentro da área (opcional).
+  frente       String?
+  /// ENTRADA | SAIDA
+  tipo         String
+  descricao    String
+  /// centavos
+  valor        Int
+  /// Dia sem hora (meio-dia UTC).
+  dia          DateTime
+  /// Já entrou ou já saiu da conta; senão é previsto.
+  realizado    Boolean   @default(false)
+  criadoPor    String
+  criadoEm     DateTime  @default(now())
+  atualizadoEm DateTime  @updatedAt
+
+  @@index([area, dia])
+}
+
+// ---------------------------------------------------------------- Central
+// Tudo daqui para baixo é só da dona do painel. A API v1 não lê estas tabelas
+// (só cria nota). Dinheiro em centavos.
+
+/// Nota escrita em /notas ou no Hoje.
+model Nota {
+  id           String    @id @default(cuid())
+  titulo       String?
+  /// Texto com marcas simples: **negrito**, "- " lista, "[ ] " e "[x] " caixas.
+  texto        String    @default("")
+  /// Pessoal | Empresa (opcional)
+  area         String?
+  /// Aparece no Hoje.
+  fixada       Boolean   @default(false)
+  arquivadaEm  DateTime?
+  /// Item da Entrada de onde ela veio (o item continua lá).
+  entradaId    String?   @unique
+  /// Tarefa criada a partir da nota.
+  demandaId    String?
+  criadoPor    String
+  criadoEm     DateTime  @default(now())
+  atualizadoEm DateTime  @updatedAt
+
+  @@index([arquivadaEm, atualizadoEm])
+}
+
+/// Ano em pixels: um humor por dia.
+model HumorDia {
+  /// AAAA-MM-DD
+  dia          String   @id
+  /// 1 péssimo, 2 ruim, 3 ok, 4 bom, 5 ótimo
+  humor        Int
+  nota         String?
+  criadoEm     DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+}
+
+/// Cofrinho: anotação do que foi guardado. O painel não move dinheiro.
+model Cofrinho {
+  id           String              @id @default(cuid())
+  nome         String
+  /// ceu | broto | lavanda | mel | coral
+  tom          String              @default("broto")
+  /// centavos
+  alvo         Int
+  /// AAAA-MM
+  prazo        String?
+  ordem        Int                 @default(0)
+  arquivadoEm  DateTime?
+  movimentos   MovimentoCofrinho[]
+  criadoEm     DateTime            @default(now())
+  atualizadoEm DateTime            @updatedAt
+}
+
+/// Guardar (+) ou tirar (−). O saldo do cofrinho é a soma.
+model MovimentoCofrinho {
+  id         String   @id @default(cuid())
+  cofrinhoId String
+  cofrinho   Cofrinho @relation(fields: [cofrinhoId], references: [id], onDelete: Cascade)
+  /// centavos, com sinal
+  valor      Int
+  /// AAAA-MM-DD
+  dia        String
+  criadoPor  String
+  criadoEm   DateTime @default(now())
+
+  @@index([cofrinhoId, dia])
+}
+
+/// Quanto pode gastar por mês em cada categoria pessoal.
+model OrcamentoPessoal {
+  categoria    String   @id
+  /// centavos por mês
+  valor        Int
+  atualizadoEm DateTime @updatedAt
+}
+
+model Livro {
+  id           String       @id @default(cuid())
+  titulo       String
+  autor        String?
+  paginas      Int?
+  paginaAtual  Int          @default(0)
+  /// QUERO | LENDO | LIDO | PAREI
+  estado       String       @default("QUERO")
+  /// ceu | broto | lavanda | mel | coral
+  tom          String       @default("ceu")
+  /// 1 a 6: o desenho da capa
+  desenho      Int          @default(1)
+  /// AAAA-MM-DD
+  comecouEm    String?
+  terminouEm   String?
+  /// O que ficou da leitura.
+  ficou        String?
+  leituras     LeituraDia[]
+  criadoEm     DateTime     @default(now())
+  atualizadoEm DateTime     @updatedAt
+
+  @@index([estado])
+}
+
+/// Páginas lidas por livro e dia.
+model LeituraDia {
+  id      String @id @default(cuid())
+  livroId String
+  livro   Livro  @relation(fields: [livroId], references: [id], onDelete: Cascade)
+  /// AAAA-MM-DD
+  dia     String
+  paginas Int
+
+  @@unique([livroId, dia])
+  @@index([dia])
+}
