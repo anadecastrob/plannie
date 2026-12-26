@@ -6,11 +6,17 @@ Uma central pessoal e de trabalho, aberta e grátis, para duplicar e deixar do s
 
 Roda no seu computador, numa VPS ou na Vercel. Vem vazia: você cria a sua conta na primeira tela e começa do zero.
 
-![Tela Hoje: saudação, hábitos, água e as 3 principais do dia](docs/prints/hoje.webp)
+## Dois temas: escuro e claro
+
+| Claro | Escuro |
+| --- | --- |
+| ![Tela Hoje no tema claro: saudação, hábitos, água e as 3 principais do dia](docs/prints/hoje-claro.webp) | ![Tela Hoje no tema escuro: a mesma tela, com fundo verde-escuro](docs/prints/hoje-escuro.webp) |
+
+Troque em **⇧⌘L** ou no botão de tema do menu. Também dá para seguir o tema do sistema.
 
 ## Prints
 
-Tirados com dados de exemplo inventados, no tema escuro.
+Tirados com dados de exemplo inventados, no tema claro.
 
 | | |
 | --- | --- |
