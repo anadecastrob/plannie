@@ -9,7 +9,7 @@ import { configGeral, instalado } from "@/lib/config";
 import { usuarioAtual } from "@/lib/sessao";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: { absolute: "Entrar · Central" } };
+export const metadata = { title: { absolute: "Entrar · Plannie" } };
 
 export default async function Entrar() {
   if (!(await instalado())) redirect("/instalar");

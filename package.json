@@ -1,8 +1,8 @@
 {
-  "name": "minha-central",
+  "name": "plannie",
   "version": "0.1.0",
   "private": true,
-  "description": "Central pessoal e de trabalho, aberta e grátis: Hoje, hábitos, tarefas, metas, notas, finanças pessoais, clientes e API para agentes de IA. Licença MIT.",
+  "description": "Plannie: central pessoal e de trabalho, aberta e grátis: Hoje, hábitos, tarefas, metas, notas, finanças pessoais, clientes e API para agentes de IA. Licença MIT.",
   "license": "MIT",
   "type": "module",
   "engines": {

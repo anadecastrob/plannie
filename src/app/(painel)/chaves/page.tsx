@@ -17,7 +17,7 @@ export default async function Chaves() {
     enderecoPublico(),
     db.atividade.findMany({ orderBy: { criadoEm: "desc" }, take: 25 }),
   ]);
-  const prompt = `Você opera a Central em ${base}: tarefas, Entrada, conteúdo, clientes, projetos e financeiro.\n1. Leia GET ${base}/api/v1 (o mapa da API) e GET ${base}/api/v1/skills?conteudo=1.\n2. Siga as skills que valerem para o pedido.\n3. Use sempre o header Authorization: Bearer <CHAVE>.`;
+  const prompt = `Você opera o Plannie em ${base}: tarefas, Entrada, conteúdo, clientes, projetos e financeiro.\n1. Leia GET ${base}/api/v1 (o mapa da API) e GET ${base}/api/v1/skills?conteudo=1.\n2. Siga as skills que valerem para o pedido.\n3. Use sempre o header Authorization: Bearer <CHAVE>.`;
   const areas = [...new Set(ROTAS.map((r) => r.area))];
   return (
     <>

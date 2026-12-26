@@ -53,8 +53,8 @@ const ativo = (caminho: string, i: Pick<ItemMenu, "href" | "tambem" | "menos">) 
 
 export function Logo() {
   return (
-    <span className="pl-logo" aria-label="central">
-      central
+    <span className="pl-logo" aria-label="Plannie">
+      Plannie
       <i aria-hidden />
     </span>
   );

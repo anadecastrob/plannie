@@ -1,4 +1,6 @@
-# Minha Central
+<p><img src="public/plannie/logo-claro.svg" alt="Plannie" width="220"></p>
+
+# Plannie
 
 Uma central pessoal e de trabalho, aberta e grátis, para duplicar e deixar do seu jeito. O seu dia, as tarefas, os hábitos, as metas, as notas, o dinheiro e os clientes num lugar só, com uma API para os seus agentes de IA trabalharem junto.
 
@@ -125,5 +127,5 @@ docs/prints/          prints do README
 ## Créditos e licença
 
 - Feita a partir do [Garimpo](https://github.com/matheusmongarde/garimpo), de Matheus Mongarde (licença MIT).
-- Versão Minha Central: Ana de Castro.
+- Plannie: Ana de Castro.
 - Licença MIT (arquivo `LICENSE`). Use, mude e compartilhe.

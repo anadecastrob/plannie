@@ -15,8 +15,8 @@ import { lerPausados } from "@/lib/pausados";
 import { exigirUsuario, fecharSessao } from "@/lib/sessao";
 
 export const dynamic = "force-dynamic";
-/** Dentro do painel a aba do navegador diz Central. As páginas que o cliente vê usam o nome do negócio (Ajustes › Dados do negócio). */
-export const metadata: Metadata = { title: { default: "Central", template: "%s · Central" }, icons: { icon: "/icone.svg", apple: "/icone.svg" } };
+/** Dentro do painel a aba do navegador diz Plannie. As páginas que o cliente vê usam o nome do negócio (Ajustes › Dados do negócio). */
+export const metadata: Metadata = { title: { default: "Plannie", template: "%s · Plannie" }, icons: { icon: "/plannie/icone.svg", apple: "/plannie/icone.svg" } };
 
 async function sair() {
   "use server";

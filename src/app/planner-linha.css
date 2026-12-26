@@ -140,17 +140,13 @@
   padding: 0;
   margin: 0 12px 10px;
   flex: none;
-  /* logo em texto, na letra dos títulos: troque o nome no componente Moldura */
-  font-family: var(--font-display);
-  font-size: 40px;
-  font-weight: 600;
-  line-height: 42px;
-  letter-spacing: -0.01em;
-  color: var(--accent);
-  background: none;
+  font-size: 0;
+  background: var(--accent);
+  -webkit-mask: url("/plannie/logo-claro.svg") no-repeat 0 50% / contain;
+  mask: url("/plannie/logo-claro.svg") no-repeat 0 50% / contain;
 }
 .pl-linha .pl-logo i { display: none; }
-.pl-linha .pl-mtop .pl-logo { width: auto; height: 40px; margin: 0; font-size: 36px; line-height: 40px; }
+.pl-linha .pl-mtop .pl-logo { width: 104px; height: 40px; margin: 0; }
 /* telas baixas (notebook 900 px): o menu inteiro cabe sem rolar */
 @media (min-width: 1024px) and (max-height: 960px) {
   .pl-linha .pl-side .pl-nav a { height: 33px; }

@@ -120,7 +120,7 @@ export async function resumoIntegracoes() {
 // ---------------------------------------------------------------- geral
 
 export type ConfigGeral = { nomeSistema: string; appUrl: string };
-export const GERAL_PADRAO: ConfigGeral = { nomeSistema: "Central", appUrl: "" };
+export const GERAL_PADRAO: ConfigGeral = { nomeSistema: "Plannie", appUrl: "" };
 export const configGeral = () => lerJson("geral", GERAL_PADRAO);
 export async function salvarGeral(c: Partial<ConfigGeral>) {
   await gravar("geral", JSON.stringify({ ...(await configGeral()), ...c }));

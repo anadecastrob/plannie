@@ -83,7 +83,7 @@ export function RecomecarDoZero({ grupos, contagem }: { grupos: readonly { id: s
       {marcados.length > 0 && (
         <div className="pl-zerar-ok">
           <p>
-            Vão sair <b>{total}</b> {total === 1 ? "registro" : "registros"}. Antes, a Central guarda uma cópia do banco inteiro em Conta › Cópias guardadas e confere que ela tem tudo o que vai sair; sem a cópia, nada é apagado. A cópia fica em Conta › Cópias guardadas, com tudo como estava antes.
+            Vão sair <b>{total}</b> {total === 1 ? "registro" : "registros"}. Antes, o Plannie guarda uma cópia do banco inteiro em Conta › Cópias guardadas e confere que ela tem tudo o que vai sair; sem a cópia, nada é apagado. A cópia fica em Conta › Cópias guardadas, com tudo como estava antes.
           </p>
           <label className="pl-fld">
             <span className="pl-label">Escreva ZERAR para confirmar</span>

@@ -17,7 +17,7 @@ import { corForteArea } from "@/lib/planner-tipos";
 import { carregarRotinas } from "@/lib/rotinas";
 import { exigirUsuario } from "@/lib/sessao";
 
-export const metadata = { title: { absolute: "Hoje · Central" } };
+export const metadata = { title: { absolute: "Hoje · Plannie" } };
 export const dynamic = "force-dynamic";
 
 const ICO = { size: 16, strokeWidth: 1.8 } as const;

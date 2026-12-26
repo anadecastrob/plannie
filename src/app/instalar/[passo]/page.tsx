@@ -31,7 +31,7 @@ export default async function Passo({ params, searchParams }: { params: Promise<
       <header className="flex h-14 items-center justify-between border-b border-linha px-5 sm:px-8">
         <span className="flex items-center gap-2.5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/simbolo.svg" width={30} height={30} alt="" className="rounded-[8px]" />
+          <img src="/plannie/icone.svg" width={30} height={30} alt="" className="rounded-[8px]" />
           <span className="text-[15px] font-semibold">{geral.nomeSistema}</span>
         </span>
         <Link href="/" className="text-[13px] text-tinta-3 hover:text-tinta">

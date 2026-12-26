@@ -13,7 +13,7 @@ export const metadata = { title: "Instalar" };
 export default async function Instalar() {
   if (await instalado()) redirect("/entrar");
   return (
-    <TelaAcesso nomeSistema="Central" titulo="Vamos instalar" sub={<>Primeiro, a sua conta. Depois você liga o checkout e o e-mail, um por vez, e pode pular os dois.</>}>
+    <TelaAcesso nomeSistema="Plannie" titulo="Vamos instalar" sub={<>Primeiro, a sua conta. Depois você liga o checkout e o e-mail, um por vez, e pode pular os dois.</>}>
       <Form acao={instalar} className="flex flex-col gap-4">
         <Campo rotulo="Seu nome">
           <input name="nome" className="campo" autoComplete="name" required />
@@ -25,7 +25,7 @@ export default async function Instalar() {
           <input name="senha" type="password" className="campo" autoComplete="new-password" minLength={8} required />
         </Campo>
         <Campo rotulo="Nome do sistema" dica="Aparece no menu e nos e-mails. Pode trocar depois.">
-          <input name="sistema" className="campo" placeholder="Minha Central" maxLength={40} />
+          <input name="sistema" className="campo" placeholder="Plannie" maxLength={40} />
         </Campo>
         <Enviar className="btn btn-acao btn-lg mt-2">Criar conta e continuar</Enviar>
         <p className="text-[13px] text-tinta-3">

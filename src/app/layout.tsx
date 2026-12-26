@@ -3,8 +3,8 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "Central", template: "%s · Central" },
-  description: "Central pessoal e de trabalho: o dia, as tarefas, as metas, o dinheiro e os clientes num lugar só.",
+  title: { default: "Plannie", template: "%s · Plannie" },
+  description: "Plannie, a central pessoal e de trabalho: o dia, as tarefas, as metas, o dinheiro e os clientes num lugar só.",
   robots: { index: false, follow: false },
 };
 

@@ -132,7 +132,7 @@ export async function salvarSistema(_: Resultado, f: FormData): Promise<Resultad
   await exigirUsuario();
   const appUrl = t(f, "appUrl").replace(/\/+$/, "");
   if (appUrl && !/^https?:\/\/[^\s]+$/.test(appUrl)) return { ok: false, mensagem: "Endereço público inválido (comece com https://)." };
-  await salvarGeral({ nomeSistema: t(f, "nomeSistema") || "Central", appUrl });
+  await salvarGeral({ nomeSistema: t(f, "nomeSistema") || "Plannie", appUrl });
   revalidatePath("/", "layout");
   return { ok: true, mensagem: "Sistema salvo." };
 }

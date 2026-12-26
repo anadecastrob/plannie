@@ -452,7 +452,7 @@ a.pl-nf:hover span:last-child { text-decoration: underline; text-underline-offse
 
 :root[data-menu="recolhido"] .pl-side { padding-inline: 10px; }
 :root[data-menu="recolhido"] .pl-side-topo { flex-direction: column; gap: 6px; }
-:root[data-menu="recolhido"] .pl-side .pl-logo { width: 44px !important; height: 34px !important; margin: 0 !important; font-size: 0 !important; background: var(--accent) !important; -webkit-mask: url("/logo-simbolo.svg") no-repeat center / 30px !important; mask: url("/logo-simbolo.svg") no-repeat center / 30px !important; }
+:root[data-menu="recolhido"] .pl-side .pl-logo { width: 44px !important; height: 34px !important; margin: 0 !important; -webkit-mask-image: url("/plannie/simbolo-claro.svg") !important; mask-image: url("/plannie/simbolo-claro.svg") !important; -webkit-mask-position: center !important; mask-position: center !important; }
 :root[data-menu="recolhido"] .pl-acts { flex-direction: column; align-items: center; padding: 0 0 10px; }
 :root[data-menu="recolhido"] .pl-acts .btn { flex: none !important; width: 44px; padding: 0; justify-content: center; }
 :root[data-menu="recolhido"] .pl-acts .pl-acts-t,

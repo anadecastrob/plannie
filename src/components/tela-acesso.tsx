@@ -1,14 +1,16 @@
 import type { ReactNode } from "react";
 
 /**
- * Tela única de acesso: o nome da central de um lado, o formulário do outro.
+ * Tela única de acesso: a marca Plannie de um lado, o formulário do outro.
  */
 export async function TelaAcesso({ nomeSistema, titulo, sub, children }: { nomeSistema: string; titulo: string; sub?: ReactNode; children: ReactNode }) {
   const logo = (
-    <span className="pl-logo" style={{ padding: 0 }} aria-label="central">
-      central
-      <i aria-hidden />
-    </span>
+    <span
+      role="img"
+      aria-label="Plannie"
+      className="block h-[56px] w-[150px] bg-current"
+      style={{ WebkitMask: "url(/plannie/logo-claro.svg) no-repeat 0 50% / contain", mask: "url(/plannie/logo-claro.svg) no-repeat 0 50% / contain" }}
+    />
   );
   return (
     <div className="grid min-h-[100svh] lg:grid-cols-[minmax(0,1.1fr)_minmax(420px,0.9fr)]">

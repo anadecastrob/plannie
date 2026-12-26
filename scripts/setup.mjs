@@ -35,7 +35,7 @@ function escreverEnv(arquivo, valores, cabecalho = "") {
   writeFileSync(arquivo, `${cabecalho}${linhas.join("\n")}\n`);
 }
 
-console.log("\n  Minha Central · instalação\n");
+console.log("\n  Plannie · instalação\n");
 
 const atual = lerEnv(".env");
 

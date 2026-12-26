@@ -201,7 +201,7 @@ function Mover({ c, fechar }: { c: CofrinhoTela; fechar: () => void }) {
         {aviso}
       </p>
       <p className="pl-m13" style={{ textWrap: "pretty" }}>
-        É uma anotação: a Central não move dinheiro do banco. Guardar não conta como gasto.
+        É uma anotação: o Plannie não move dinheiro do banco. Guardar não conta como gasto.
       </p>
     </Janela>
   );
