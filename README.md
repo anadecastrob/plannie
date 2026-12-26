@@ -6,6 +6,21 @@ Roda no seu computador, numa VPS ou na Vercel. Vem vazia: você cria a sua conta
 
 > Baseada no [Garimpo](https://github.com/matheusmongarde/garimpo), de Matheus Mongarde (licença MIT). A prospecção do Garimpo continua aqui, pausada por padrão.
 
+![Tela Hoje: saudação, hábitos, água e as 3 principais do dia](docs/prints/hoje.webp)
+
+## Prints
+
+Tirados com dados de exemplo inventados, no tema escuro.
+
+| | |
+| --- | --- |
+| ![Planos: a montanha do ano com as metas e o quanto cada uma andou](docs/prints/planos.webp) | ![Finanças pessoais: quanto dá para gastar por dia, entradas, saídas e cofrinhos](docs/prints/financas.webp) |
+| **Planos**: metas do ano, etapas e rotinas | **Finanças pessoais**: gasto por dia, orçamento e cofrinhos |
+| ![Notas: lista de notas com busca e filtros por área, e o editor ao lado](docs/prints/notas.webp) | ![Minha empresa: tarefas de hoje, pedidos da equipe e fluxo de caixa](docs/prints/empresa.webp) |
+| **Notas**: salva sozinha, com checklist e fixar | **Minha empresa**: painel com tarefas, pedidos e caixa |
+| ![Meu ano: um quadradinho colorido por dia, conforme o humor](docs/prints/meu-ano.webp) | <img src="docs/prints/celular.webp" alt="Tela Hoje no celular, com o menu de baixo" width="260"> |
+| **Meu ano**: o ano em pixels, um humor por dia | **No celular**: o Hoje com o menu de baixo |
+
 ## Telas
 
 | Tela | Caminho | O que faz |
@@ -108,6 +123,7 @@ src/components        componentes (src/components/planner: Hoje, hábitos, metas
 src/lib               regras e acesso ao banco
 prisma/               banco (schema.base.prisma vira SQLite ou Postgres)
 servicos/             Rastro (Google Maps) e WhatsApp da prospecção
+docs/prints/          prints do README
 ```
 
 ## Créditos e licença
