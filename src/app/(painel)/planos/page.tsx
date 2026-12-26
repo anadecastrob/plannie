@@ -256,8 +256,8 @@ export default async function Planos() {
         <section id="metas-etapas" className="pl-card pl-s12 pl-l9 pl-u9 pl-ml3 pl-entra" style={{ ["--i" as string]: 4, scrollMarginTop: 20 }}>
           <div className="pl-card-h">
             <h2>Metas em etapas</h2>
-            <div className="pl-r">
-              <span className="pl-chip">as etapas vão para o Hoje: a próxima, ou nos dias da semana</span>
+            <div className="pl-r pl-r-quebra">
+              <span className="pl-chip pl-chip-texto">as etapas vão para o Hoje: a próxima, ou nos dias da semana</span>
             </div>
           </div>
           {metas.length === 0 ? (

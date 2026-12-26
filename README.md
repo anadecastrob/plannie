@@ -43,6 +43,8 @@ npm start
 
 Abra **http://localhost:3000**. A primeira tela cria a sua conta (nome, e-mail e senha). Sem `.env`, o banco é um arquivo SQLite em `dados/` e já funciona.
 
+Depois da conta, um assistente pergunta, um passo por vez, as integrações: **Checkout** (links de pagamento), **WhatsApp** e **Rastro** (da prospecção) e **E-mail** (para recuperar a senha). Nenhuma é obrigatória: use **Pular por agora** em cada passo, ou **Terminar depois** no topo para ir direto para o Hoje. Dá para ligar qualquer uma depois em **Ajustes › Conexões**.
+
 Para desenvolver: `npm run dev`.
 
 ### Configuração (opcional)
@@ -95,7 +97,7 @@ cp .env.example .env
 | `npm run senha` | troca a senha de alguém direto no banco |
 | `npm run tudo` | sistema + Rastro + WhatsApp da prospecção juntos |
 
-**`better-sqlite3` não instala (npm 11 bloqueando scripts):** `npm approve-scripts better-sqlite3 prisma @prisma/engines` e `npm install` de novo.
+**`better-sqlite3` não instala ou dá erro ao abrir o banco:** confira se `npm config get ignore-scripts` mostra `false` (se mostrar `true`, rode `npm config set ignore-scripts false`) e depois `npm rebuild better-sqlite3`. No Linux sem binário pronto, instale antes as ferramentas de compilação (`python3`, `make` e `g++`).
 
 ## Estrutura
 
