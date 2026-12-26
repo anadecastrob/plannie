@@ -5,8 +5,6 @@ import { testarInfinitePay } from "@/lib/checkout";
 import { integracao } from "@/lib/config";
 import { enviarEmail } from "@/lib/email";
 import { testarGoogle } from "@/lib/marketing";
-import { testarRastro } from "@/lib/rastro";
-import { clienteDe } from "@/lib/whatsapp";
 
 /** Confere se as chaves salvas funcionam, sem cobrar nem enviar nada para cliente. */
 export async function testarIntegracao(g: GrupoId, p: string, emailDoUsuario: string): Promise<{ ok: boolean; mensagem: string }> {
@@ -27,20 +25,13 @@ export async function testarIntegracao(g: GrupoId, p: string, emailDoUsuario: st
     }
     if (g === "checkout" && p === "asaas") {
       const base = v.sandbox === true ? "https://api-sandbox.asaas.com/v3" : "https://api.asaas.com/v3";
-      const r = await pedir(`${base}/finance/balance`, { access_token: String(v.apiKey), "user-agent": "garimpo" });
+      const r = await pedir(`${base}/finance/balance`, { access_token: String(v.apiKey), "user-agent": "minha-central" });
       return r.ok ? { ok: true, mensagem: "Chave do Asaas válida." } : { ok: false, mensagem: `O Asaas recusou a chave (${r.status}).` };
     }
     if (g === "checkout" && p === "infinitepay") return await testarInfinitePay(v);
     if (g === "checkout" && p === "pix_manual") {
       return v.chave && v.nome && v.cidade ? { ok: true, mensagem: "Pronto: o QR do Pix sai com a sua chave." } : { ok: false, mensagem: "Preencha chave, nome e cidade." };
     }
-    if (g === "whatsapp") {
-      const s = await clienteDe(p, v).situacao();
-      if (s.estado === "conectado") return { ok: true, mensagem: `Conectado${s.numero ? ` (${s.numero})` : ""}.` };
-      if (s.estado === "fora_do_ar") return { ok: false, mensagem: s.detalhe ?? "Não respondeu." };
-      return { ok: true, mensagem: "Chegou ao serviço. Falta conectar o número (QR code em Conversas)." };
-    }
-    if (g === "rastro") return await testarRastro(String(v.url), String(v.token));
     if (g === "google") return await testarGoogle(v);
     if (g === "email") {
       await enviarEmail(emailDoUsuario, "Teste de e-mail do painel", "<p>Se você recebeu isto, o e-mail do painel está funcionando.</p>");

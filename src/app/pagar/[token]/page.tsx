@@ -2,12 +2,12 @@ import { notFound } from "next/navigation";
 import QRCode from "qrcode";
 
 import { Atualizar, Copiar } from "@/components/cliente";
-import { Marca } from "@/components/menu";
+import { Marca } from "@/components/marca";
 import { PixMercadoPago } from "@/components/pix-mp";
 import { conferirPagamento } from "@/lib/checkout";
 import { configGeral } from "@/lib/config";
 import { db } from "@/lib/db";
-import { brl } from "@/lib/etapas";
+import { brl } from "@/lib/moeda";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Pagamento", robots: { index: false } };

@@ -5,7 +5,7 @@ import { Cabecalho, quando, Vazio } from "@/components/ui";
 import { progresso } from "@/lib/contrato/modelo";
 import { lerContrato } from "@/lib/contrato/preencher";
 import { db } from "@/lib/db";
-import { brl } from "@/lib/etapas";
+import { brl } from "@/lib/moeda";
 
 export const metadata = { title: "Contratos" };
 

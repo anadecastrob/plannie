@@ -6,10 +6,8 @@ const ICONES: Record<string, SimpleIcon> = {
   stripe: siStripe,
   pix_manual: siPix,
   pix: siPix,
-  baileys: siWhatsapp,
   whatsapp: siWhatsapp,
   meta: siMeta,
-  rastro: siGooglemaps,
   maps: siGooglemaps,
   resend: siResend,
   supabase: siSupabase,
@@ -23,10 +21,7 @@ const ICONES: Record<string, SimpleIcon> = {
 };
 
 const SIGLAS: Record<string, { sigla: string; cor: string }> = {
-  mamaevireidev: { sigla: "mvd", cor: "#1677d4" },
   asaas: { sigla: "as", cor: "#0030b9" },
-  evolution: { sigla: "Ev", cor: "#0e7490" },
-  zapi: { sigla: "Z", cor: "#1f2937" },
 };
 
 /** Ladrilho branco com o símbolo da marca na cor dela. */

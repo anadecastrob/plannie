@@ -4,8 +4,6 @@ Uma central pessoal e de trabalho, aberta e grátis, para duplicar e deixar do s
 
 Roda no seu computador, numa VPS ou na Vercel. Vem vazia: você cria a sua conta na primeira tela e começa do zero.
 
-> Baseada no [Garimpo](https://github.com/matheusmongarde/garimpo), de Matheus Mongarde (licença MIT). A prospecção do Garimpo continua aqui, pausada por padrão.
-
 ![Tela Hoje: saudação, hábitos, água e as 3 principais do dia](docs/prints/hoje.webp)
 
 ## Prints
@@ -58,7 +56,7 @@ npm start
 
 Abra **http://localhost:3000**. A primeira tela cria a sua conta (nome, e-mail e senha). Sem `.env`, o banco é um arquivo SQLite em `dados/` e já funciona.
 
-Depois da conta, um assistente pergunta, um passo por vez, as integrações: **Checkout** (links de pagamento), **WhatsApp** e **Rastro** (da prospecção) e **E-mail** (para recuperar a senha). Nenhuma é obrigatória: use **Pular por agora** em cada passo, ou **Terminar depois** no topo para ir direto para o Hoje. Dá para ligar qualquer uma depois em **Ajustes › Conexões**.
+Depois da conta, um assistente pergunta, um passo por vez, as duas integrações: **Checkout** (links de pagamento) e **E-mail** (para recuperar a senha). Nenhuma é obrigatória: use **Pular por agora** em cada passo, ou **Terminar depois** no topo para ir direto para o Hoje. Dá para ligar qualquer uma depois em **Ajustes › Conexões**.
 
 Para desenvolver: `npm run dev`.
 
@@ -72,9 +70,9 @@ cp .env.example .env
 
 | Variável | Para quê |
 | --- | --- |
-| `DATABASE_URL` | `file:./dados/garimpo.db` (local) ou `postgresql://…` (Supabase, Neon) |
+| `DATABASE_URL` | `file:./dados/central.db` (local) ou `postgresql://…` (Supabase, Neon) |
 | `APP_SECRET` | Segredo que cifra as chaves salvas no painel. Use 32+ caracteres aleatórios em produção |
-| `APP_URL` | Endereço público (links de pagamento, prévias e webhooks) |
+| `APP_URL` | Endereço público (links de pagamento e webhooks) |
 
 `npm run setup` faz isso por você, com perguntas no terminal. Trocou a `DATABASE_URL`? Rode `npm run db`.
 
@@ -91,7 +89,7 @@ cp .env.example .env
 - **Equipe fixa:** `EQUIPE` em `src/lib/central-tipos.ts` (quem recebe tarefa aparece sozinho).
 - **Categorias das finanças pessoais:** `CATEGORIAS_PESSOAIS` em `src/lib/central-tipos.ts`.
 - **Marcas de conteúdo:** `MARCAS_CONTEUDO` em `src/lib/conteudo-tipos.ts`.
-- **Partes pausadas:** Ajustes › Pausados liga e desliga Prospecção e Marketing; o padrão fica em `src/lib/recursos.ts`.
+- **Partes pausadas:** Ajustes › Pausados liga e desliga o Marketing; o padrão fica em `src/lib/recursos.ts`.
 - **Cores e fontes:** `src/app/globals.css` e `src/app/planner-linha.css`. Ícone em `public/icone.svg` e `src/app/icon.svg`.
 - **Nome do negócio** (contratos, cobranças e páginas que o cliente vê): Ajustes › Dados do negócio.
 
@@ -110,7 +108,6 @@ cp .env.example .env
 | `npm run setup` | instalação guiada no terminal |
 | `npm run db` | aplica o banco depois de trocar a `DATABASE_URL` |
 | `npm run senha` | troca a senha de alguém direto no banco |
-| `npm run tudo` | sistema + Rastro + WhatsApp da prospecção juntos |
 
 **`better-sqlite3` não instala ou dá erro ao abrir o banco:** confira se `npm config get ignore-scripts` mostra `false` (se mostrar `true`, rode `npm config set ignore-scripts false`) e depois `npm rebuild better-sqlite3`. No Linux sem binário pronto, instale antes as ferramentas de compilação (`python3`, `make` e `g++`).
 
@@ -122,12 +119,11 @@ src/app/api/v1        API dos agentes
 src/components        componentes (src/components/planner: Hoje, hábitos, metas, notas…)
 src/lib               regras e acesso ao banco
 prisma/               banco (schema.base.prisma vira SQLite ou Postgres)
-servicos/             Rastro (Google Maps) e WhatsApp da prospecção
 docs/prints/          prints do README
 ```
 
 ## Créditos e licença
 
-- Base: [Garimpo](https://github.com/matheusmongarde/garimpo), de Matheus Mongarde. A tela **Pedágio** (`/pedagio`) mantém os links que ele pede em troca do projeto grátis.
+- Feita a partir do [Garimpo](https://github.com/matheusmongarde/garimpo), de Matheus Mongarde (licença MIT).
 - Versão Minha Central: Ana de Castro.
 - Licença MIT (arquivo `LICENSE`). Use, mude e compartilhe.

@@ -6,7 +6,7 @@ import { Gaveta } from "@/components/gaveta";
 import { Icone, type NomeIcone } from "@/components/icones";
 import { Campo } from "@/components/ui";
 import { dataCurta, diaMes, isoDia, mesAno, reaisParaCampo, somarMeses } from "@/lib/datas";
-import { brl } from "@/lib/etapas";
+import { brl } from "@/lib/moeda";
 import { CATEGORIAS_DESPESA, categoriaDespesa, estadoDespesa, FORMAS_PAGAR, nomeFormaPagar, nomeMes } from "@/lib/rotulos";
 import { numeroLegivel } from "@/lib/telefone";
 

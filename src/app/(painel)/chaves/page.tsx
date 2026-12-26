@@ -49,7 +49,7 @@ export default async function Chaves() {
                     </p>
                     <p className="mt-2 flex flex-wrap gap-1">
                       {lerPermissoes(c.permissoes).map((p) => (
-                        <span key={p} className={`selo ${p === "apagar" || p === "sistema" || p === "mensagens" ? "selo-alerta" : ""}`}>
+                        <span key={p} className={`selo ${p === "apagar" || p === "sistema" ? "selo-alerta" : ""}`}>
                           {nomePermissao(p)}
                         </span>
                       ))}
@@ -124,7 +124,7 @@ export default async function Chaves() {
           <div className="overflow-hidden rounded-[16px] bg-[#0f1411] text-[#dfe7e1]">
             <div className="border-b border-white/10 px-5 py-3 text-[12px] text-white/50">primeira chamada</div>
             <pre className="num overflow-x-auto px-5 py-5 text-[13px] leading-relaxed">
-              <span className="text-[#8fd3b1]">curl</span> {base}/api/v1 \{"\n"}  -H <span className="text-[#e0c27a]">{`"Authorization: Bearer gar_..."`}</span>
+              <span className="text-[#8fd3b1]">curl</span> {base}/api/v1 \{"\n"}  -H <span className="text-[#e0c27a]">{`"Authorization: Bearer mc_..."`}</span>
             </pre>
           </div>
           <p className="text-[14px] text-tinta-3">

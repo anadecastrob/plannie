@@ -3,7 +3,7 @@ import "server-only";
 import { ativo, configStudio, type ConfigStudio } from "@/lib/config";
 import { competenciaDe, dataCurta, hoje, limitesMes, mesAno, vencimentoNoMes } from "@/lib/datas";
 import { db } from "@/lib/db";
-import { brl } from "@/lib/etapas";
+import { brl } from "@/lib/moeda";
 import { normalizarNumero } from "@/lib/telefone";
 
 // ------------------------------------------------------------ faturas do mês
@@ -137,57 +137,13 @@ export async function historico(meses = 6, ate = competenciaDe()) {
   return lista;
 }
 
-// ------------------------------------------------------------ negócio → cliente
-
 /**
- * Cliente a partir de um negócio da esteira (fechou ou pagou). Se já existe,
- * devolve o mesmo. Também cria o projeto do site, quando o negócio não tem um.
- */
-export async function clienteDoNegocio(negocioId: string): Promise<{ id: string; novo: boolean } | null> {
-  const ja = await db.cliente.findUnique({ where: { negocioId }, select: { id: true } });
-  if (ja) return { id: ja.id, novo: false };
-  const n = await db.negocio.findUnique({ where: { id: negocioId } });
-  if (!n) return null;
-  try {
-    const c = await db.cliente.create({
-      data: {
-        nome: n.nome,
-        empresa: n.nome,
-        whatsapp: n.whatsapp,
-        cidade: n.cidade,
-        endereco: n.endereco,
-        negocioId: n.id,
-        observacoes: [n.categoria && `Categoria: ${n.categoria}`, n.instagram && `Instagram: ${n.instagram}`, n.observacoes].filter(Boolean).join("\n") || null,
-        notas: { create: { texto: `Veio da esteira de prospecção${n.valorFechado ? `, fechado por ${brl(n.valorFechado)}` : ""}.` } },
-        projetos: { create: { nome: `Site ${n.nome}`, tipo: "SITE", status: "EM_ANDAMENTO", url: null, valorImplantacao: n.valorFechado ?? 0, monitorar: false } },
-      },
-      select: { id: true },
-    });
-    return { id: c.id, novo: true };
-  } catch {
-    const outro = await db.cliente.findUnique({ where: { negocioId }, select: { id: true } });
-    return outro ? { id: outro.id, novo: false } : null;
-  }
-}
-
-/**
- * Link de pagamento pago no checkout: marca a fatura dele como paga, ou, se o
- * link era de um negócio, registra a implantação paga no cliente.
+ * Link de pagamento pago no checkout: marca a fatura dele como paga.
  */
 export async function pagamentoRecebido(cobrancaId: string) {
   const c = await db.cobranca.findUnique({ where: { id: cobrancaId }, include: { fatura: true } });
-  if (!c) return;
-  if (c.fatura) {
-    await db.fatura.updateMany({ where: { id: c.fatura.id, status: "PENDENTE" }, data: { status: "PAGA", pagaEm: c.pagaEm ?? new Date(), forma: "link" } });
-    return;
-  }
-  if (!c.negocioId) return;
-  const cliente = await clienteDoNegocio(c.negocioId);
-  if (!cliente) return;
-  const projeto = await db.projeto.findFirst({ where: { clienteId: cliente.id }, orderBy: { criadoEm: "asc" }, select: { id: true } });
-  await db.fatura.create({
-    data: { clienteId: cliente.id, projetoId: projeto?.id ?? null, tipo: "IMPLANTACAO", descricao: c.titulo, valor: c.valor, vencimento: hoje(), status: "PAGA", pagaEm: c.pagaEm ?? new Date(), forma: "link", cobrancaId: c.id },
-  }).catch(() => null);
+  if (!c?.fatura) return;
+  await db.fatura.updateMany({ where: { id: c.fatura.id, status: "PENDENTE" }, data: { status: "PAGA", pagaEm: c.pagaEm ?? new Date(), forma: "link" } });
 }
 
 // ------------------------------------------------------------ mensagem de cobrança
@@ -223,7 +179,7 @@ export function mensagemFatura(f: { descricao: string; valor: number; vencimento
   return preencherModelo(modelo, { nome: cliente.nome, descricao: f.descricao, valor: f.valor, vencimento: f.vencimento, competencia: f.competencia, pix: cfg.pix, empresa: cfg.empresa, link });
 }
 
-/** wa.me com a mensagem pronta (abre no seu WhatsApp, não no número da prospecção). */
+/** wa.me com a mensagem pronta (abre no seu WhatsApp). */
 export function linkWhatsApp(numero: string | null | undefined, texto?: string) {
   const n = normalizarNumero(numero);
   if (!n) return null;

@@ -11,7 +11,7 @@ import { FormProjeto } from "@/components/studio-forms";
 import { Caixa, Cabecalho, dataHora, quando } from "@/components/ui";
 import { dataCurta, diaMes, diasAte, hoje } from "@/lib/datas";
 import { db } from "@/lib/db";
-import { brl } from "@/lib/etapas";
+import { brl } from "@/lib/moeda";
 import { margemProjetos, opcoesContas } from "@/lib/financas";
 import { disponibilidade } from "@/lib/monitor";
 import { categoriaDespesa, estadoDespesa, nomeTipo, situacao, statusProjeto } from "@/lib/rotulos";

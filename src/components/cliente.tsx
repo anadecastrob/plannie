@@ -126,7 +126,7 @@ export function TrocarTema() {
   const [tema, setTema] = useState<string | null>(null);
   useEffect(() => {
     try {
-      const t = localStorage.getItem("garimpo:tema");
+      const t = localStorage.getItem("central:tema");
       if (t) {
         document.documentElement.dataset.tema = t;
         setTema(t);
@@ -145,10 +145,10 @@ export function TrocarTema() {
         setTema(proximo);
         try {
           if (proximo) {
-            localStorage.setItem("garimpo:tema", proximo);
+            localStorage.setItem("central:tema", proximo);
             document.documentElement.dataset.tema = proximo;
           } else {
-            localStorage.removeItem("garimpo:tema");
+            localStorage.removeItem("central:tema");
             delete document.documentElement.dataset.tema;
           }
         } catch {

@@ -7,7 +7,7 @@ import { Cabecalho, Caixa, Vazio } from "@/components/ui";
 import { desempenho, opcoesConteudo, type LinhaDesempenho } from "@/lib/conteudo";
 import { formato, REDES, rede } from "@/lib/conteudo-tipos";
 import { dataCurta } from "@/lib/datas";
-import { brl } from "@/lib/etapas";
+import { brl } from "@/lib/moeda";
 import { lerPausados } from "@/lib/pausados";
 import { marcaPausada } from "@/lib/recursos";
 

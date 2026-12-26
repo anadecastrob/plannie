@@ -34,20 +34,10 @@ async function lerJson<T>(chave: string, padrao: T): Promise<T> {
 
 // ---------------------------------------------------------------- integrações
 
-/**
- * Rastro e WhatsApp (Baileys) vêm pré-ligados pelo .env que o `npm run setup`
- * escreve: assim funcionam na primeira vez, sem colar token nenhum.
- */
-function doAmbiente(g: GrupoId, p: string): Valores | null {
-  if (g === "rastro" && p === "rastro" && process.env.RASTRO_TOKEN) return { url: process.env.RASTRO_URL || "http://127.0.0.1:4310", token: process.env.RASTRO_TOKEN };
-  if (g === "whatsapp" && p === "baileys" && process.env.WHATSAPP_TOKEN) return { url: process.env.WHATSAPP_URL || "http://127.0.0.1:4320", token: process.env.WHATSAPP_TOKEN };
-  return null;
-}
-
 /** Valores do provedor, com os secretos já decifrados (uso no servidor). */
 export async function integracao(g: GrupoId, p: string): Promise<Valores | null> {
   const bruto = await lerBruto(`integracao.${g}.${p}`);
-  if (!bruto) return doAmbiente(g, p);
+  if (!bruto) return null;
   const v = JSON.parse(bruto) as Valores;
   const def = provedor(g, p);
   for (const c of def?.campos ?? []) {
@@ -58,7 +48,7 @@ export async function integracao(g: GrupoId, p: string): Promise<Valores | null>
 
 /** Provedor ativo e os valores dele; null quando nada está ligado. */
 export async function ativo(g: GrupoId): Promise<{ id: string; valores: Valores } | null> {
-  const padrao = GRUPOS.find((x) => x.id === g)!.multiplo ? (g === "whatsapp" && process.env.WHATSAPP_TOKEN ? "baileys" : null) : GRUPOS.find((x) => x.id === g)!.provedores[0].id;
+  const padrao = GRUPOS.find((x) => x.id === g)!.multiplo ? null : GRUPOS.find((x) => x.id === g)!.provedores[0].id;
   const id = (await lerBruto(`ativo.${g}`)) ?? padrao;
   if (!id) return null;
   const valores = await integracao(g, id);
@@ -107,12 +97,6 @@ export async function resumoIntegracoes() {
     r[g.id] = { ativo: ativos.find((a) => a.chave === `ativo.${g.id}`)?.valor ?? null, provedores: {} };
     if (!g.multiplo && linhas.some((l) => l.chave === `integracao.${g.id}.${g.provedores[0].id}`)) r[g.id].ativo = g.provedores[0].id;
   }
-  for (const [g, p] of [["rastro", "rastro"], ["whatsapp", "baileys"]] as [GrupoId, string][]) {
-    const amb = doAmbiente(g, p);
-    if (!amb || linhas.some((l) => l.chave === `integracao.${g}.${p}`)) continue;
-    r[g].provedores[p] = { url: { id: "url", preenchido: true, mostra: String(amb.url) }, token: { id: "token", preenchido: true, mostra: `••••${String(amb.token).slice(-4)} (.env)` } };
-    if (!r[g].ativo) r[g].ativo = p;
-  }
   for (const l of linhas) {
     const [, g, p] = l.chave.split(".") as [string, GrupoId, string];
     const def = provedor(g, p);
@@ -133,37 +117,10 @@ export async function resumoIntegracoes() {
   return r;
 }
 
-// ---------------------------------------------------------------- conversa
-
-export type ConfigConversa = {
-  pausado: boolean;
-  somenteTeste: boolean;
-  numerosTeste: string[];
-  limiteDia: number;
-  intervaloMinSeg: number;
-  intervaloMaxSeg: number;
-  proximoEnvioEm: string | null;
-};
-
-export const CONVERSA_PADRAO: ConfigConversa = {
-  pausado: true,
-  somenteTeste: true,
-  numerosTeste: [],
-  limiteDia: 20,
-  intervaloMinSeg: 180,
-  intervaloMaxSeg: 480,
-  proximoEnvioEm: null,
-};
-
-export const configConversa = () => lerJson("conversa", CONVERSA_PADRAO);
-export async function salvarConversa(c: Partial<ConfigConversa>) {
-  await gravar("conversa", JSON.stringify({ ...(await configConversa()), ...c }));
-}
-
 // ---------------------------------------------------------------- geral
 
-export type ConfigGeral = { nomeSistema: string; appUrl: string; validadePreviaDias: number };
-export const GERAL_PADRAO: ConfigGeral = { nomeSistema: "Central", appUrl: "", validadePreviaDias: 30 };
+export type ConfigGeral = { nomeSistema: string; appUrl: string };
+export const GERAL_PADRAO: ConfigGeral = { nomeSistema: "Central", appUrl: "" };
 export const configGeral = () => lerJson("geral", GERAL_PADRAO);
 export async function salvarGeral(c: Partial<ConfigGeral>) {
   await gravar("geral", JSON.stringify({ ...(await configGeral()), ...c }));

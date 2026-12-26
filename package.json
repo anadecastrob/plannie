@@ -2,7 +2,7 @@
   "name": "minha-central",
   "version": "0.1.0",
   "private": true,
-  "description": "Central pessoal e de trabalho, aberta e grátis: Hoje, hábitos, tarefas, metas, notas, finanças pessoais, clientes e API para agentes de IA. Baseada no Garimpo, de Matheus Mongarde.",
+  "description": "Central pessoal e de trabalho, aberta e grátis: Hoje, hábitos, tarefas, metas, notas, finanças pessoais, clientes e API para agentes de IA. Licença MIT.",
   "license": "MIT",
   "type": "module",
   "engines": {
@@ -14,7 +14,6 @@
     "dev": "node scripts/db.mjs --se-preciso && next dev",
     "build": "node scripts/db.mjs && next build",
     "start": "next start",
-    "tudo": "node scripts/tudo.mjs",
     "senha": "node scripts/senha.mjs",
     "typecheck": "tsc --noEmit",
     "postinstall": "node scripts/db.mjs --gerar || true"
@@ -31,7 +30,6 @@
     "better-sqlite3": "^12.11.1",
     "lucide-react": "^1.79.0",
     "next": "^16.4.6",
-    "open-bot-avatar": "^0.4.0",
     "pg": "^8.23.1",
     "qrcode": "^1.5.4",
     "react": "^19.2.4",

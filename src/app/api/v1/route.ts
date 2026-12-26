@@ -13,16 +13,13 @@ export const GET = rota(async (req, quem) => {
     sistema: nomeSistema,
     voce: quem.nome,
     permissoes: quem.permissoes.map((id) => ({ id, nome: nomePermissao(id) })),
-    autenticacao: "Authorization: Bearer gar_…",
+    autenticacao: "Authorization: Bearer mc_…",
     comece_por: [
       `GET ${base}/api/v1/skills?conteudo=1 — leia as skills antes de agir`,
-      `GET ${base}/api/v1/lista-negra — o que nunca escrever`,
-      `GET ${base}/api/v1/negocios?etapa=RESPONDEU — quem está esperando resposta`,
+      `GET ${base}/api/v1/demandas?visao=hoje — o que está para hoje`,
     ],
     regras: [
-      "Toda mensagem sai por POST /api/v1/conversas/enviar: ele aplica as travas e a lista negra. Erro 409 = não envie de outro jeito.",
       "Valores de dinheiro sempre em centavos (R$ 497,00 = 49700).",
-      "Quem pede para parar tem a conversa parada sozinha. Nunca insista.",
       "Cada rota diz se esta chave pode usá-la (pode). Erro 403 sem_permissao = peça para a dona do painel liberar; não tente outro caminho.",
       "Tudo que você muda fica registrado com o nome da sua chave.",
     ],

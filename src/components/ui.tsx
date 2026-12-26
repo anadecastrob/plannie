@@ -91,17 +91,6 @@ export function Numero({ rotulo, valor, antes, formato = (n: number) => n.toLoca
   );
 }
 
-const CORES_ETAPA: Record<string, string> = {
-  ENCONTRADO: "",
-  PREVIA_PRONTA: "selo-info",
-  CONTATADO: "selo-alerta",
-  RESPONDEU: "selo-acao",
-  FECHADO: "selo-ok",
-  DESCARTADO: "selo-erro",
-};
-export function SeloEtapa({ etapa, nome }: { etapa: string; nome: string }) {
-  return <span className={`selo ${CORES_ETAPA[etapa] ?? ""}`}>{nome}</span>;
-}
 
 export function quando(d: Date | string | null | undefined) {
   if (!d) return "—";

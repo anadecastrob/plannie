@@ -15,22 +15,19 @@ import { dataCurta, diasAte, hoje } from "@/lib/datas";
 import { db } from "@/lib/db";
 import { INCLUI_DEMANDA, opcoesDemandas, ordenar } from "@/lib/demandas";
 import { canaisComResumo } from "@/lib/marketing";
-import { brl } from "@/lib/etapas";
+import { brl } from "@/lib/moeda";
 import { nomeTipo, situacao, statusCliente, statusMensalidade, statusProjeto } from "@/lib/rotulos";
 import { gerarFaturasDoMes, linkWhatsApp } from "@/lib/studio";
 import { numeroLegivel } from "@/lib/telefone";
-import { lerPausados } from "@/lib/pausados";
 
 export const metadata = { title: "Cliente" };
 
 export default async function FichaCliente({ params }: { params: Promise<{ id: string }> }) {
-  const comProspeccao = !(await lerPausados()).prospeccao;
   const { id } = await params;
   await gerarFaturasDoMes();
   const c = await db.cliente.findUnique({
     where: { id },
     include: {
-      negocio: { select: { id: true, nome: true } },
       projetos: { orderBy: { criadoEm: "asc" } },
       mensalidades: { orderBy: { criadoEm: "asc" }, include: { projeto: { select: { nome: true } } } },
       faturas: { orderBy: [{ vencimento: "desc" }], take: 60, include: { cobranca: { select: { token: true, status: true } } } },
@@ -315,11 +312,6 @@ export default async function FichaCliente({ params }: { params: Promise<{ id: s
               ))}
             </dl>
             {c.observacoes && <p className="mt-3 whitespace-pre-wrap border-t border-linha pt-3 text-[14px] text-tinta-2">{c.observacoes}</p>}
-            {comProspeccao && c.negocio && (
-              <Link href={`/negocios/${c.negocio.id}`} className="link mt-3 inline-block text-[13px]">
-                Ver a conversa da prospecção →
-              </Link>
-            )}
           </Caixa>
 
           {!!c.contratos.length && (

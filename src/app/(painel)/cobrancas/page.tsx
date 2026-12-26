@@ -1,13 +1,13 @@
 import Link from "next/link";
 
-import { cancelarCobranca, marcarPaga, novaCobranca } from "@/acoes/operacao";
+import { cancelarCobranca, marcarPaga, novaCobranca } from "@/acoes/cobrancas";
 import { Copiar, Enviar, Form } from "@/components/cliente";
 import { Gaveta } from "@/components/gaveta";
 import { Icone } from "@/components/icones";
 import { Avatar, Cabecalho, Campo, quando, Vazio } from "@/components/ui";
 import { ativo, enderecoPublico } from "@/lib/config";
 import { db } from "@/lib/db";
-import { brl } from "@/lib/etapas";
+import { brl } from "@/lib/moeda";
 
 export const metadata = { title: "Cobranças" };
 
@@ -22,7 +22,7 @@ const STATUS: Record<string, { nome: string; cor: string }> = {
 
 export default async function Cobrancas() {
   const [lista, checkout, base, pagas, abertas] = await Promise.all([
-    db.cobranca.findMany({ orderBy: { criadoEm: "desc" }, take: 100, include: { negocio: { select: { id: true, nome: true } } } }),
+    db.cobranca.findMany({ orderBy: { criadoEm: "desc" }, take: 100 }),
     ativo("checkout"),
     enderecoPublico(),
     db.cobranca.aggregate({ where: { status: "PAGA" }, _sum: { valor: true }, _count: { _all: true } }),
@@ -34,7 +34,7 @@ export default async function Cobrancas() {
       <Cabecalho
         sobre="Dinheiro"
         titulo="Cobranças"
-        sub={checkout ? `Links de pagamento saindo pelo ${NOME_PROVEDOR[checkout.id]}. Pagou, o negócio fecha sozinho.` : "Ligue um checkout para gerar links de pagamento."}
+        sub={checkout ? `Links de pagamento saindo pelo ${NOME_PROVEDOR[checkout.id]}. Pagou, a cobrança fica paga sozinha.` : "Ligue um checkout para gerar links de pagamento."}
         acoes={
           checkout ? (
             <Gaveta rotulo="Novo link" titulo="Novo link de pagamento" descricao={`Sai pelo ${NOME_PROVEDOR[checkout.id]}.`}>
@@ -95,11 +95,11 @@ export default async function Cobrancas() {
             const aberta = c.status !== "PAGA" && c.status !== "CANCELADA";
             return (
               <li key={c.id} className="flex flex-wrap items-center gap-4 px-5 py-4">
-                <Avatar nome={c.nomeCliente ?? c.negocio?.nome ?? c.titulo} tamanho={40} />
+                <Avatar nome={c.nomeCliente ?? c.titulo} tamanho={40} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[15px] font-semibold">{c.titulo}</p>
                   <p className="truncate text-[13px] text-tinta-3">
-                    {[c.nomeCliente, c.negocio?.nome, NOME_PROVEDOR[c.provedor], c.agenteNome && `por ${c.agenteNome}`, quando(c.criadoEm)].filter(Boolean).join(" · ")}
+                    {[c.nomeCliente, NOME_PROVEDOR[c.provedor], c.agenteNome && `por ${c.agenteNome}`, quando(c.criadoEm)].filter(Boolean).join(" · ")}
                   </p>
                 </div>
                 <span className={`selo ${st.cor}`}>{st.nome}</span>
@@ -122,7 +122,7 @@ export default async function Cobrancas() {
           })}
         </ul>
       ) : (
-        <Vazio icone="cobrancas" titulo="Nenhuma cobrança ainda" texto="Gere um link aqui ou dentro de um negócio. O cliente paga por Pix ou cartão, e a esteira fecha sozinha." />
+        <Vazio icone="cobrancas" titulo="Nenhuma cobrança ainda" texto="Gere um link aqui ou a partir de uma fatura. O cliente paga por Pix ou cartão, e a cobrança fica paga sozinha." />
       )}
     </>
   );

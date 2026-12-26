@@ -66,11 +66,8 @@ export default async function Conta() {
             <Campo rotulo="Nome do sistema" dica="Aparece no menu, na tela de entrada e nos e-mails.">
               <input name="nomeSistema" defaultValue={geral.nomeSistema} className="campo" />
             </Campo>
-            <Campo rotulo="Endereço público" dica="Onde o sistema está no ar. Vai nos links de prévia, pagamento e webhooks.">
+            <Campo rotulo="Endereço público" dica="Onde o sistema está no ar. Vai nos links de pagamento e webhooks.">
               <input name="appUrl" defaultValue={geral.appUrl} className="campo num text-[14px]" placeholder="https://central.seudominio.com" />
-            </Campo>
-            <Campo rotulo="Prévia fica no ar por (dias)">
-              <input name="validade" type="number" min={1} max={365} defaultValue={geral.validadePreviaDias} className="campo num w-32" />
             </Campo>
             <div>
               <Enviar>Salvar</Enviar>

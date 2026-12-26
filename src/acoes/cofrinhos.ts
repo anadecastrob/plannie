@@ -7,7 +7,7 @@ import type { Retorno } from "@/acoes/planner";
 import { CATEGORIAS_PESSOAIS } from "@/lib/central-tipos";
 import { db } from "@/lib/db";
 import { ErroDona, exigirDonaAcao } from "@/lib/dona";
-import { brl } from "@/lib/etapas";
+import { brl } from "@/lib/moeda";
 import { agoraSP, TONS } from "@/lib/planner-tipos";
 
 /** Cofrinhos e orçamento pessoal. Só a dona. É anotação: nada aqui move dinheiro. */

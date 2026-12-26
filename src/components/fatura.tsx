@@ -7,7 +7,7 @@ import { FormPagar } from "@/components/studio-forms";
 import { Avatar } from "@/components/ui";
 import type { ConfigStudio } from "@/lib/config";
 import { dataCurta, diaMes, mesAno } from "@/lib/datas";
-import { brl } from "@/lib/etapas";
+import { brl } from "@/lib/moeda";
 import { estadoFatura, nomeForma, nomeTipoFatura } from "@/lib/rotulos";
 import { linkWhatsApp, mensagemFatura } from "@/lib/studio";
 

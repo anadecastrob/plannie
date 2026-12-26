@@ -7,17 +7,16 @@ import { Icone, iconeDaSkill } from "@/components/icones";
 import { Interruptor } from "@/components/interruptor";
 import { Cabecalho, Campo, Vazio } from "@/components/ui";
 import { db } from "@/lib/db";
-import { REPO_PADRAO } from "@/lib/skills";
 
 export const metadata = { title: "Skills dos agentes" };
 
 const ORIGEM: Record<string, string> = { pasta: "Do projeto", github: "GitHub", api: "Criada por agente", painel: "Escrita aqui" };
 
-/** "03-negociacao-whatsapp" → { numero: "03", nome: "Negociação whatsapp" } */
+/** "03-revisao-de-texto" → { numero: "03", nome: "Revisão de texto" } */
 function legivel(slug: string) {
   const m = slug.match(/^(\d{1,3})-(.*)$/);
   const resto = (m ? m[2] : slug).replace(/-/g, " ");
-  const acentos: Record<string, string> = { prospeccao: "prospecção", negociacao: "negociação", objecoes: "objeções", governanca: "governança", operacao: "operação", psicologia: "psicologia", arquitetura: "arquitetura" };
+  const acentos: Record<string, string> = { revisao: "revisão", governanca: "governança", operacao: "operação", conteudo: "conteúdo", financas: "finanças" };
   const nome = resto
     .split(" ")
     .map((p) => acentos[p] ?? p)
@@ -34,7 +33,7 @@ export default async function Skills() {
       <Cabecalho
         sobre="Material"
         titulo="Skills dos agentes"
-        sub="O manual que o seu agente lê antes de prospectar. Ele baixa as ligadas em GET /api/v1/skills."
+        sub="O manual que o seu agente lê antes de trabalhar. Ele baixa as ligadas em GET /api/v1/skills."
         acoes={
           <>
             <Gaveta rotulo="Recarregar pasta" icone="recarregar" botao="btn btn-linha" titulo="Pasta skills/ do projeto" descricao="Skills em skills/ entram sozinhas na instalação. Mexeu nos arquivos? Recarregue. Skill editada aqui no painel não é sobrescrita.">
@@ -45,7 +44,7 @@ export default async function Skills() {
             <Gaveta rotulo="Importar do GitHub" icone="github" botao="btn btn-linha" titulo="Importar do GitHub" descricao="Toda pasta com SKILL.md vira uma skill, com os arquivos de apoio.">
               <Form acao={importarSkills} className="flex flex-col gap-4">
                 <Campo rotulo="Repositório">
-                  <input name="repo" className="campo num text-[14px]" defaultValue={REPO_PADRAO} required />
+                  <input name="repo" className="campo num text-[14px]" placeholder="https://github.com/usuario/repositorio" required />
                 </Campo>
                 <Campo rotulo="Token do GitHub" dica="Só para repositório privado.">
                   <input name="token" type="password" className="campo" autoComplete="off" />

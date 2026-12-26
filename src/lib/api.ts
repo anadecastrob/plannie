@@ -9,7 +9,7 @@ import { lerPermissoes, nomePermissao, PERMISSOES, type Permissao, permissoesDaR
 import { usuarioAtual } from "@/lib/sessao";
 
 /**
- * API para agentes (/api/v1). Autenticação: Authorization: Bearer gar_…
+ * API para agentes (/api/v1). Autenticação: Authorization: Bearer mc_…
  * (ou a sessão do painel, para testar no navegador). Respostas sempre
  * { ok: true, ...dados } ou { ok: false, erro, mensagem }.
  */
@@ -23,14 +23,14 @@ export const erro = (status: number, codigo: string, mensagem: string, extra: Re
   NextResponse.json({ ok: false, erro: codigo, mensagem, ...extra }, { status });
 
 export async function novaChave(nome: string, permissoes = "ler") {
-  const segredo = `gar_${aleatorio(24).replace(/[^A-Za-z0-9]/g, "")}`;
+  const segredo = `mc_${aleatorio(24).replace(/[^A-Za-z0-9]/g, "")}`;
   const c = await db.chaveApi.create({ data: { nome: nome.slice(0, 60), prefixo: segredo.slice(0, 10), hash: sha256(segredo), permissoes } });
   return { id: c.id, nome: c.nome, chave: segredo };
 }
 
 async function identificar(req: Request): Promise<Quem | null> {
   const h = req.headers.get("authorization") ?? "";
-  const m = h.match(/^Bearer\s+(gar_[A-Za-z0-9]+)$/);
+  const m = h.match(/^Bearer\s+(mc_[A-Za-z0-9]+)$/);
   if (m) {
     const c = await db.chaveApi.findUnique({ where: { hash: sha256(m[1]) } });
     if (!c || !c.ativa) return null;
@@ -49,7 +49,7 @@ type Ctx<P> = { params: Promise<P> };
 export function rota<P = Record<string, string>>(fn: (req: Request, quem: Quem, params: P) => Promise<Response>) {
   return async (req: Request, ctx: Ctx<P>) => {
     const quem = await identificar(req);
-    if (!quem) return erro(401, "nao_autorizado", "Mande Authorization: Bearer gar_… (crie a chave no painel em API).", {});
+    if (!quem) return erro(401, "nao_autorizado", "Mande Authorization: Bearer mc_… (crie a chave no painel em API).", {});
     const caminho = new URL(req.url).pathname;
     const precisa = permissoesDaRota(req.method, caminho);
     const falta = precisa.filter((p) => !quem.permissoes.includes(p));

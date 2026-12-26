@@ -26,7 +26,7 @@ export const GET = rota(async (req) => {
 });
 
 export const POST = rota(async (req) => {
-  const d = await corpo(req, z.object({ nome: z.string().trim().min(2).max(120), empresa: z.string().max(120).nullish(), whatsapp: z.string().max(30).nullish(), email: z.string().email().nullish(), documento: z.string().max(30).nullish(), endereco: z.string().max(300).nullish(), cidade: z.string().max(120).nullish(), observacoes: z.string().max(4000).nullish(), negocioId: z.string().nullish() }));
-  const c = await db.cliente.create({ data: { ...d, whatsapp: normalizarNumero(d.whatsapp ?? null), negocioId: d.negocioId || null } });
+  const d = await corpo(req, z.object({ nome: z.string().trim().min(2).max(120), empresa: z.string().max(120).nullish(), whatsapp: z.string().max(30).nullish(), email: z.string().email().nullish(), documento: z.string().max(30).nullish(), endereco: z.string().max(300).nullish(), cidade: z.string().max(120).nullish(), observacoes: z.string().max(4000).nullish() }));
+  const c = await db.cliente.create({ data: { ...d, whatsapp: normalizarNumero(d.whatsapp ?? null) } });
   return ok({ cliente: c }, 201);
 });

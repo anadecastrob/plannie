@@ -1,4 +1,4 @@
-# Sistema (Next.js). Rastro e WhatsApp têm os próprios Dockerfiles em servicos/.
+# Sistema (Next.js).
 FROM node:22-bookworm-slim AS base
 WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends python3 make g++ && rm -rf /var/lib/apt/lists/*
@@ -10,7 +10,7 @@ COPY prisma.config.ts ./
 COPY scripts ./scripts
 RUN npm ci
 COPY . .
-ARG DATABASE_URL=file:./dados/garimpo.db
+ARG DATABASE_URL=file:./dados/central.db
 ENV DATABASE_URL=$DATABASE_URL
 RUN npm run build
 

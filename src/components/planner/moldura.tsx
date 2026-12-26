@@ -90,7 +90,7 @@ function useRecolhido() {
       const novo = !r;
       document.documentElement.dataset.menu = novo ? "recolhido" : "aberto";
       try {
-        localStorage.setItem("garimpo:menu", novo ? "recolhido" : "aberto");
+        localStorage.setItem("central:menu", novo ? "recolhido" : "aberto");
       } catch {}
       return novo;
     });

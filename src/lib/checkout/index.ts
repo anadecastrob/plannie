@@ -7,8 +7,7 @@ import { ativo, enderecoPublico, integracao, type Valores } from "@/lib/config";
 import { aleatorio, assinar, iguais } from "@/lib/cripto";
 import { db } from "@/lib/db";
 import { enviarEmailAdmin } from "@/lib/email";
-import { moverEtapa, registrarEvento } from "@/lib/negocios";
-import { brl } from "@/lib/etapas";
+import { brl } from "@/lib/moeda";
 import { pagamentoRecebido } from "@/lib/studio";
 
 /**
@@ -23,7 +22,6 @@ export type NovaCobranca = {
   descricao?: string | null;
   email?: string | null;
   nomeCliente?: string | null;
-  negocioId?: string | null;
   validadeDias?: number;
   agenteNome?: string | null;
 };
@@ -154,7 +152,7 @@ const baseAsaas = (v: Valores) => (v.sandbox === true ? "https://api-sandbox.asa
 async function criarAsaas(v: Valores, c: NovaCobranca, token: string, base: string): Promise<Criado> {
   const r = await fetch(`${baseAsaas(v)}/paymentLinks`, {
     method: "POST",
-    headers: { access_token: String(v.apiKey), "content-type": "application/json", "user-agent": "garimpo" },
+    headers: { access_token: String(v.apiKey), "content-type": "application/json", "user-agent": "minha-central" },
     body: JSON.stringify({
       name: c.titulo.slice(0, 250),
       description: c.descricao ?? undefined,
@@ -172,7 +170,7 @@ async function criarAsaas(v: Valores, c: NovaCobranca, token: string, base: stri
 
 async function conferirAsaas(v: Valores, linkId: string | null): Promise<boolean> {
   if (!linkId) return false;
-  const r = await fetch(`${baseAsaas(v)}/payments?paymentLink=${encodeURIComponent(linkId)}&limit=10`, { headers: { access_token: String(v.apiKey), "user-agent": "garimpo" }, cache: "no-store" });
+  const r = await fetch(`${baseAsaas(v)}/payments?paymentLink=${encodeURIComponent(linkId)}&limit=10`, { headers: { access_token: String(v.apiKey), "user-agent": "minha-central" }, cache: "no-store" });
   if (!r.ok) return false;
   const d = (await r.json()) as { data?: { status?: string }[] };
   return (d.data ?? []).some((p) => ["RECEIVED", "CONFIRMED", "RECEIVED_IN_CASH"].includes(p.status ?? ""));
@@ -291,15 +289,11 @@ export async function criarCobranca(c: NovaCobranca, req?: Request) {
       email: c.email ?? null,
       nomeCliente: c.nomeCliente ?? null,
       provedor: a.id,
-      negocioId: c.negocioId ?? null,
       agenteNome: c.agenteNome ?? null,
       expiraEm: new Date(Date.now() + (c.validadeDias ?? 7) * 86_400_000),
       ...criado,
     },
   });
-  if (c.negocioId) {
-    await registrarEvento({ negocioId: c.negocioId, agente: c.agenteNome ? "AGENTE" : "CHECKOUT", agenteNome: c.agenteNome, tipo: "COBRANCA", texto: `Link de pagamento: ${c.titulo} (${brl(c.valor)})` });
-  }
   return { ...cobranca, link: `${base}/pagar/${token}` };
 }
 
@@ -322,15 +316,11 @@ export async function conferirPagamento(cobrancaId: string, pista?: { pagamentoI
   return pago;
 }
 
-export async function confirmarPagamento(cobrancaId: string, como: "provedor" | "manual") {
+/** `_como`: de onde veio a confirmação (provedor ou à mão). */
+export async function confirmarPagamento(cobrancaId: string, _como: "provedor" | "manual") {
   const r = await db.cobranca.updateMany({ where: { id: cobrancaId, status: { notIn: ["PAGA", "CANCELADA"] } }, data: { status: "PAGA", pagaEm: new Date() } });
   if (!r.count) return false;
   const c = await db.cobranca.findUniqueOrThrow({ where: { id: cobrancaId } });
-  if (c.negocioId) {
-    const n = await db.negocio.findUnique({ where: { id: c.negocioId }, select: { valorFechado: true } });
-    await registrarEvento({ negocioId: c.negocioId, agente: "CHECKOUT", tipo: "PAGAMENTO", texto: `Pagou ${brl(c.valor)} (${c.titulo})${como === "manual" ? " · confirmado à mão" : ""}` });
-    await moverEtapa(c.negocioId, "FECHADO", { agente: "CHECKOUT" }, { valorFechado: (n?.valorFechado ?? 0) + c.valor });
-  }
   await pagamentoRecebido(c.id).catch((e) => console.error("[studio] pagamento", e));
   await enviarEmailAdmin(`Pagamento recebido: ${brl(c.valor)}`, `<p><b>${c.titulo}</b> foi pago${c.nomeCliente ? ` por ${c.nomeCliente}` : ""}${c.email ? ` (${c.email})` : ""}.</p>`).catch(() => null);
   return true;

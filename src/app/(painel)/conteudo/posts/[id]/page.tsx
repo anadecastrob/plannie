@@ -12,7 +12,7 @@ import { INCLUI_POST, opcoesConteudo, segundaDe } from "@/lib/conteudo";
 import { CAMPOS_NUMERO, engajamento, formato, horaDe, interacoes, rede, statusPost, type NumerosPost } from "@/lib/conteudo-tipos";
 import { dataCurta, dia, isoDia } from "@/lib/datas";
 import { db } from "@/lib/db";
-import { brl } from "@/lib/etapas";
+import { brl } from "@/lib/moeda";
 
 export const metadata = { title: "Post" };
 

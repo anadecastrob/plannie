@@ -6,7 +6,7 @@ import { Icone } from "@/components/icones";
 import { Avatar, Cabecalho, Vazio } from "@/components/ui";
 import { dataCurta, diaMes, hoje } from "@/lib/datas";
 import { db } from "@/lib/db";
-import { brl } from "@/lib/etapas";
+import { brl } from "@/lib/moeda";
 import { atrasados, opcoesContas } from "@/lib/financas";
 import { estadoDespesa } from "@/lib/rotulos";
 import { linkWhatsApp } from "@/lib/studio";

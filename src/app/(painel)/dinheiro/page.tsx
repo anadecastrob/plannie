@@ -8,7 +8,7 @@ import { Barra, LegendaCaixa, SeisMeses } from "@/components/planner/graficos";
 import { PagarConta } from "@/components/planner/pagar-conta";
 import { dataCurta, ehCompetencia, isoDia, mesAno, somarMeses } from "@/lib/datas";
 import { exigirDona } from "@/lib/dona";
-import { brl } from "@/lib/etapas";
+import { brl } from "@/lib/moeda";
 import { financasDoMes } from "@/lib/financas-pessoais";
 import { TONS } from "@/lib/planner-tipos";
 

@@ -40,7 +40,6 @@
     ".next-build/dev/types/**/*.ts"
   ],
   "exclude": [
-    "node_modules",
-    "servicos"
+    "node_modules"
   ]
 }

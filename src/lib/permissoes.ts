@@ -8,17 +8,12 @@ export const PERMISSOES = [
   {
     id: "demandas",
     nome: "Demandas e anotações",
-    texto: "Criar e atualizar demandas, fazer a triagem da Entrada; anotar em clientes e negócios.",
+    texto: "Criar e atualizar demandas, fazer a triagem da Entrada; anotar em clientes.",
   },
   {
     id: "cadastro",
     nome: "Clientes e projetos",
     texto: "Cadastrar e editar clientes e projetos.",
-  },
-  {
-    id: "prospeccao",
-    nome: "Prospecção",
-    texto: "Negócios da esteira, busca no Maps, prévias e modelos.",
   },
   {
     id: "marketing",
@@ -36,14 +31,9 @@ export const PERMISSOES = [
     texto: "Contas a pagar, freelas, faturas e links de pagamento.",
   },
   {
-    id: "mensagens",
-    nome: "Enviar mensagens",
-    texto: "Mandar WhatsApp (sempre pelas travas e pela lista negra).",
-  },
-  {
     id: "sistema",
     nome: "Sistema",
-    texto: "Conexões, travas de envio, skills, lista negra e senha.",
+    texto: "Conexões, skills e senha.",
   },
   {
     id: "pessoal",
@@ -79,13 +69,8 @@ export const PACOTES: {
   {
     nome: "Operação do dia a dia",
     texto:
-      "Demandas, anotações, cadastro e marketing. Sem apagar, enviar, cobrança ou sistema.",
+      "Demandas, anotações, cadastro e marketing. Sem apagar, cobrança ou sistema.",
     permissoes: ["ler", "demandas", "cadastro", "marketing"],
-  },
-  {
-    nome: "Prospecção",
-    texto: "Esteira, prévias e demandas. Envio de mensagem à parte.",
-    permissoes: ["ler", "demandas", "prospeccao"],
   },
   {
     nome: "Conteúdo",
@@ -131,9 +116,6 @@ export function permissoesDaRota(metodo: string, caminho: string): Permissao[] {
   if (/^\/pessoal(\/|$)/.test(p))
     return metodo === "DELETE" ? ["pessoal", "apagar"] : ["pessoal"];
   if (metodo === "GET" || metodo === "HEAD") return ["ler"];
-  // Conferências que não mudam nada.
-  if (p === "/lista-negra/checar" || p === "/lista-negra/limpar")
-    return ["ler"];
   let area: Permissao;
   if (
     p.startsWith("/demandas") ||
@@ -144,8 +126,6 @@ export function permissoesDaRota(metodo: string, caminho: string): Permissao[] {
     area = "demandas";
   else if (/^\/(clientes|projetos|mensalidades|contratos)(\/|$)/.test(p))
     area = "cadastro";
-  else if (/^\/(negocios|rastro|previas|modelos)(\/|$)/.test(p))
-    area = "prospeccao";
   else if (/^\/marketing(\/|$)/.test(p)) area = "marketing";
   else if (/^\/conteudo(\/|$)/.test(p)) area = "conteudo";
   else if (
@@ -154,7 +134,6 @@ export function permissoesDaRota(metodo: string, caminho: string): Permissao[] {
     )
   )
     area = "financeiro";
-  else if (p === "/conversas/enviar") area = "mensagens";
   else area = "sistema";
   return metodo === "DELETE" ? [area, "apagar"] : [area];
 }

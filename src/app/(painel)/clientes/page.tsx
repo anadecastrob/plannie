@@ -5,9 +5,8 @@ import { FormCliente } from "@/components/studio-forms";
 import { Avatar, Cabecalho, Vazio } from "@/components/ui";
 import { hoje } from "@/lib/datas";
 import { db } from "@/lib/db";
-import { brl } from "@/lib/etapas";
+import { brl } from "@/lib/moeda";
 import { statusCliente } from "@/lib/rotulos";
-import { lerPausados } from "@/lib/pausados";
 import { numeroLegivel } from "@/lib/telefone";
 
 export const metadata = { title: "Clientes" };
@@ -20,7 +19,6 @@ const FILTROS = [
 ];
 
 export default async function Clientes({ searchParams }: { searchParams: Promise<{ f?: string; q?: string }> }) {
-  const comProspeccao = !(await lerPausados()).prospeccao;
   const { f = "ATIVO", q = "" } = await searchParams;
   const busca = q.trim();
   const clientes = await db.cliente.findMany({
@@ -33,7 +31,6 @@ export default async function Clientes({ searchParams }: { searchParams: Promise
       projetos: { select: { id: true, situacao: true, monitorar: true, url: true } },
       mensalidades: { where: { status: "ATIVA" }, select: { valor: true } },
       faturas: { where: { status: "PENDENTE", vencimento: { lt: hoje() } }, select: { valor: true } },
-      negocio: { select: { id: true } },
     },
   });
   const contagem = await db.cliente.groupBy({ by: ["status"], _count: { _all: true } });
@@ -80,7 +77,7 @@ export default async function Clientes({ searchParams }: { searchParams: Promise
                   <span className="min-w-0 flex-1 basis-[200px]">
                     <span className="block truncate text-[15px] font-semibold">{c.nome}</span>
                     <span className="block truncate text-[13px] text-tinta-3">
-                      {[c.empresa !== c.nome && c.empresa, c.cidade, c.whatsapp && numeroLegivel(c.whatsapp), comProspeccao && c.negocio && "veio da esteira"].filter(Boolean).join(" · ") || "—"}
+                      {[c.empresa !== c.nome && c.empresa, c.cidade, c.whatsapp && numeroLegivel(c.whatsapp)].filter(Boolean).join(" · ") || "—"}
                     </span>
                   </span>
                   <span className="flex flex-wrap items-center gap-1.5">
@@ -104,7 +101,7 @@ export default async function Clientes({ searchParams }: { searchParams: Promise
         <Vazio
           icone="clientes"
           titulo={busca ? "Ninguém com esse nome" : "Nenhum cliente aqui"}
-          texto={busca ? "Tente outro termo ou troque o filtro." : comProspeccao ? "Cadastre o primeiro, ou feche um negócio na esteira: ele vira cliente sozinho." : "Cadastre o primeiro cliente."}
+          texto={busca ? "Tente outro termo ou troque o filtro." : "Cadastre o primeiro cliente."}
           acao={
             !busca && (
               <Gaveta rotulo="Novo cliente" titulo="Novo cliente">

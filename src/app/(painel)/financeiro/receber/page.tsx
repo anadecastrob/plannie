@@ -9,7 +9,7 @@ import { Caixa, Cabecalho, Vazio } from "@/components/ui";
 import { ativo, configStudio, enderecoPublico } from "@/lib/config";
 import { competenciaDe, diaMes, ehCompetencia, hoje, limitesMes, mesAno, vencimentoNoMes } from "@/lib/datas";
 import { db } from "@/lib/db";
-import { brl } from "@/lib/etapas";
+import { brl } from "@/lib/moeda";
 import { prepararMes } from "@/lib/financas";
 import { resumoDoMes } from "@/lib/studio";
 

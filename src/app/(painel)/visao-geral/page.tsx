@@ -8,8 +8,7 @@ import { Avatar, quando, Vazio } from "@/components/ui";
 import { resumoIntegracoes } from "@/lib/config";
 import { competenciaDe, diaMes, diasAte, FUSO, hoje, isoDia, mesAno } from "@/lib/datas";
 import { db } from "@/lib/db";
-import { AGENTES, brl } from "@/lib/etapas";
-import { numerosDaSemana } from "@/lib/negocios";
+import { brl } from "@/lib/moeda";
 import { lerPausados } from "@/lib/pausados";
 import { foraDaTela, marcaPausada } from "@/lib/recursos";
 import { exigirUsuario } from "@/lib/sessao";
@@ -32,7 +31,6 @@ export default async function VisaoGeral() {
   const eu = await exigirUsuario();
   await Promise.all([prepararMes(), gerarRecorrentes()]);
   const pausados = await lerPausados();
-  const PROSP = !pausados.prospeccao;
   const agora = hoje();
   const em7 = new Date(agora.getTime() + 7 * 86_400_000);
   const em30 = new Date(agora.getTime() + 30 * 86_400_000);
@@ -48,15 +46,7 @@ export default async function VisaoGeral() {
     resumoSaidas(),
     listarDemandas({ visao: "hoje", semPausados: true }),
   ]);
-  const [n, resumo, responderam, previasParadas, pendentes, feed, total] = await Promise.all([
-    numerosDaSemana(),
-    resumoIntegracoes(),
-    db.negocio.findMany({ where: { etapa: "RESPONDEU", conversaPausada: false }, orderBy: { etapaEm: "desc" }, take: 4, select: { id: true, nome: true, cidade: true, etapaEm: true } }),
-    db.negocio.findMany({ where: { etapa: "PREVIA_PRONTA" }, orderBy: { etapaEm: "asc" }, take: 4, select: { id: true, nome: true, cidade: true, etapaEm: true } }),
-    db.cobranca.aggregate({ where: { status: { in: ["ABERTA", "PENDENTE"] }, expiraEm: { gt: new Date() } }, _sum: { valor: true }, _count: { _all: true } }),
-    db.evento.findMany({ orderBy: { criadoEm: "desc" }, take: 10, include: { negocio: { select: { id: true, nome: true } } } }),
-    db.negocio.count(),
-  ]);
+  const resumo = await resumoIntegracoes();
   const semana7 = new Date(Date.now() - 7 * 86_400_000);
   const [visoes, semana, projetosStatus, monitorados, mensalidadesAtivas, canais, chaves, atividades, ultimaAcao, demandasTodas, conteudo, postsTodos] = await Promise.all([
     contarVisoes({ semPausados: true }),
@@ -85,16 +75,7 @@ export default async function VisaoGeral() {
     demandas: demandasAbertas.filter((d) => d.responsavel === c.nome).length,
   }));
   const barrados = atividades.filter((x) => x.status === 403).reduce((a, x) => a + x._count._all, 0);
-  const faltando = (["checkout", "whatsapp", "rastro", "email"] as const).filter((g) => !resumo[g]?.ativo && (PROSP || (g !== "whatsapp" && g !== "rastro")));
-  const { atual: a, anterior: b } = n;
-  const funil = [
-    { nome: "Encontrados", valor: a.encontrados, antes: b.encontrados },
-    { nome: "Com prévia", valor: a.previas, antes: b.previas },
-    { nome: "Contatados", valor: a.contatados, antes: b.contatados },
-    { nome: "Responderam", valor: a.responderam, antes: b.responderam },
-    { nome: "Fecharam", valor: a.fechados, antes: b.fechados },
-  ];
-  const topo = Math.max(1, ...funil.map((f) => f.valor));
+  const faltando = (["checkout", "email"] as const).filter((g) => !resumo[g]?.ativo);
   const primeiroNome = eu.nome.split(" ")[0];
 
   const acoes: { titulo: string; texto: string; href: string; icone: NomeIcone; destaque?: boolean; perigo?: boolean }[] = [];
@@ -117,10 +98,7 @@ export default async function VisaoGeral() {
   if (naoSaiu) acoes.push({ titulo: `${naoSaiu} ${naoSaiu === 1 ? "post sem confirmação" : "posts sem confirmação"}`, texto: "Passou da hora e ninguém confirmou, ou falhou ao publicar.", href: "/conteudo?vista=etapas", icone: "conteudo", perigo: true });
   if (conteudo.revisar) acoes.push({ titulo: `${conteudo.revisar} ${conteudo.revisar === 1 ? "post" : "posts"} para revisar`, texto: "Esperando a sua aprovação.", href: "/conteudo?vista=etapas", icone: "conteudo", destaque: true });
   if (dominios.length) acoes.push({ titulo: `${dominios.length} ${dominios.length === 1 ? "domínio vencendo" : "domínios vencendo"}`, texto: dominios.map((p) => `${p.dominio ?? p.nome} (${diasAte(p.dominioVenceEm!) < 0 ? "vencido" : `${diasAte(p.dominioVenceEm!)} d`})`).join(", "), href: `/projetos/${dominios[0].id}`, icone: "site" });
-  if (PROSP && responderam.length) acoes.push({ titulo: `${responderam.length === 4 ? "4+" : responderam.length} ${responderam.length === 1 ? "pessoa respondeu" : "pessoas responderam"}`, texto: responderam.map((r) => r.nome).join(", "), href: `/conversas?f=responderam&n=${responderam[0].id}`, icone: "mensagem", destaque: true });
-  if (PROSP && previasParadas.length) acoes.push({ titulo: `${previasParadas.length} ${previasParadas.length === 1 ? "prévia esperando" : "prévias esperando"} envio`, texto: previasParadas.map((r) => r.nome).join(", "), href: `/negocios/${previasParadas[0].id}`, icone: "previas" });
-  if (faltando.length) acoes.push({ titulo: `Falta ligar ${faltando.length === 1 ? "1 conexão" : `${faltando.length} conexões`}`, texto: faltando.map((g) => ({ checkout: "Checkout", whatsapp: "WhatsApp", rastro: "Rastro", email: "E-mail" })[g]).join(", "), href: `/conexoes?g=${faltando[0]}`, icone: "conexoes" });
-  if (PROSP && acoes.length < 4) acoes.push({ titulo: "Buscar negócios novos", texto: "Sem site e com nota boa costumam ser o melhor alvo.", href: "/rastro", icone: "rastro" });
+  if (faltando.length) acoes.push({ titulo: `Falta ligar ${faltando.length === 1 ? "1 conexão" : `${faltando.length} conexões`}`, texto: faltando.map((g) => ({ checkout: "Checkout", email: "E-mail" })[g]).join(", "), href: `/conexoes?g=${faltando[0]}`, icone: "conexoes" });
 
   return (
     <>
@@ -133,31 +111,13 @@ export default async function VisaoGeral() {
           <p className="mt-3 text-[16px] text-tinta-3">
             {clientes ? (
               <>
-                <b className="font-semibold text-tinta">{clientes}</b> {clientes === 1 ? "cliente ativo" : "clientes ativos"}, <b className="font-semibold text-tinta">{brl(mes.mrr.valor)}</b> por mês
-                {PROSP && total ? (
-                  <>
-                    {" "}
-                    e <b className="font-semibold text-tinta">{a.encontrados}</b> negócios novos na esteira esta semana.
-                  </>
-                ) : (
-                  "."
-                )}
-              </>
-            ) : PROSP && total ? (
-              <>
-                Esta semana entraram <b className="font-semibold text-tinta">{a.encontrados}</b> negócios e {a.fechados ? <b className="font-semibold text-ok">{brl(a.receita)}</b> : "nenhum fechamento ainda"}
-                {a.fechados ? " fechados." : "."}
+                <b className="font-semibold text-tinta">{clientes}</b> {clientes === 1 ? "cliente ativo" : "clientes ativos"}, <b className="font-semibold text-tinta">{brl(mes.mrr.valor)}</b> por mês.
               </>
             ) : (
-              PROSP ? "Cadastre o primeiro cliente ou ache os primeiros negócios." : "Cadastre o primeiro cliente."
+              "Cadastre o primeiro cliente."
             )}
           </p>
         </div>
-        {PROSP && (
-          <Link href="/rastro" className="btn btn-acao btn-lg">
-            <Icone nome="rastro" /> Buscar negócios
-          </Link>
-        )}
       </header>
 
       <section className="escalonado mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -386,47 +346,7 @@ export default async function VisaoGeral() {
         </section>
       </div>
 
-      <div className={`mt-10 grid gap-6 ${PROSP ? "xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]" : ""}`}>
-        {PROSP && (
-        <section className="caixa hachura p-6 sm:p-7">
-          <div className="mb-6 flex items-baseline justify-between gap-4">
-            <h2 className="text-[19px]">Prospecção da semana</h2>
-            <span className="text-[13px] text-tinta-3">últimos 7 dias</span>
-          </div>
-          <ol className="flex flex-col gap-4">
-            {funil.map((f, i) => {
-              const dif = f.valor - f.antes;
-              const taxa = i > 0 && funil[i - 1].valor ? Math.round((f.valor / funil[i - 1].valor) * 100) : null;
-              return (
-                <li key={f.nome} className="grid grid-cols-[110px_minmax(0,1fr)_64px] items-center gap-4 sm:grid-cols-[130px_minmax(0,1fr)_88px]">
-                  <span className="text-[14px] font-medium text-tinta-2">{f.nome}</span>
-                  <span className="relative h-9 overflow-hidden rounded-[10px] bg-rebaixo">
-                    <span className="absolute inset-y-0 left-0 rounded-[10px] bg-acao transition-[width] duration-700" style={{ width: `${Math.max(f.valor ? 6 : 0, (f.valor / topo) * 100)}%`, opacity: 1 - i * 0.13 }} />
-                    <span className="num absolute inset-y-0 left-3 flex items-center text-[15px] font-medium" style={{ color: f.valor / topo > 0.18 ? "var(--acao-texto)" : "var(--tinta)" }}>
-                      {f.valor}
-                    </span>
-                  </span>
-                  <span className="text-right text-[12px] leading-tight">
-                    {taxa !== null && <span className="num block text-tinta-2">{taxa}%</span>}
-                    <span className={dif > 0 ? "text-ok" : dif < 0 ? "text-erro" : "text-tinta-3"}>{dif === 0 ? "=" : `${dif > 0 ? "+" : "−"}${Math.abs(dif)}`}</span>
-                  </span>
-                </li>
-              );
-            })}
-          </ol>
-          <div className="mt-7 grid grid-cols-2 gap-4 border-t border-linha pt-5">
-            <div>
-              <p className="rotulo">Faturado na semana</p>
-              <p className="num mt-1 text-[24px] font-medium">{brl(a.receita)}</p>
-            </div>
-            <div>
-              <p className="rotulo">Cobranças em aberto</p>
-              <p className="num mt-1 text-[24px] font-medium">{brl(pendentes._sum.valor ?? 0)}</p>
-              <p className="text-[12px] text-tinta-3">{pendentes._count._all} {pendentes._count._all === 1 ? "link" : "links"}</p>
-            </div>
-          </div>
-        </section>
-        )}
+      <div className="mt-10">
         {proximas.length || contasProximas.length ? (
           <section>
             <h2 className="mb-4 text-[19px]">Vence nos próximos 7 dias</h2>
@@ -473,32 +393,6 @@ export default async function VisaoGeral() {
           </section>
         )}
       </div>
-
-      {PROSP && (
-      <section className="mt-10">
-        <h2 className="mb-4 text-[19px]">Acontecendo na prospecção</h2>
-        {feed.length ? (
-          <ol className="caixa escalonado divide-y divide-linha">
-            {feed.map((e) => (
-              <li key={e.id}>
-                <Link href={`/negocios/${e.negocio.id}`} className="flex items-center gap-4 px-5 py-3.5 hover:bg-rebaixo/50">
-                  <Avatar nome={e.negocio.nome} tamanho={36} />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[14px]">
-                      <b className="font-semibold">{e.negocio.nome}</b> <span className="text-tinta-2">· {e.texto}</span>
-                    </span>
-                    <span className="text-[12px] text-tinta-3">{e.agenteNome ?? AGENTES[e.agente] ?? e.agente}</span>
-                  </span>
-                  <span className="shrink-0 text-[12px] text-tinta-3">{quando(e.criadoEm)}</span>
-                </Link>
-              </li>
-            ))}
-          </ol>
-        ) : (
-          <Vazio icone="atividade" titulo="Nada aconteceu ainda" texto="Tudo que você ou um agente fizer aparece aqui, em tempo real." acao={<Link href="/rastro" className="btn btn-acao">Abrir o Rastro</Link>} />
-        )}
-      </section>
-      )}
     </>
   );
 }

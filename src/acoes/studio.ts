@@ -12,7 +12,7 @@ import { hoje, isoDia, lerDia, lerReais } from "@/lib/datas";
 import { db } from "@/lib/db";
 import { checarProjeto } from "@/lib/monitor";
 import { exigirUsuario } from "@/lib/sessao";
-import { clienteDoNegocio, gerarFaturasDoMes, linksDasFaturas } from "@/lib/studio";
+import { gerarFaturasDoMes, linksDasFaturas } from "@/lib/studio";
 import { normalizarNumero } from "@/lib/telefone";
 
 const t = (f: FormData, k: string, max = 300) => String(f.get(k) ?? "").trim().slice(0, max);
@@ -84,15 +84,6 @@ export async function anotarCliente(id: string, _: Resultado, f: FormData): Prom
   await db.notaCliente.create({ data: { clienteId: id, texto } });
   revalidatePath(`/clientes/${id}`);
   return { ok: true };
-}
-
-/** Botão "Virar cliente" na página do negócio. */
-export async function virarCliente(negocioId: string) {
-  await exigirUsuario();
-  const c = await clienteDoNegocio(negocioId);
-  if (!c) return;
-  atualizar(`/negocios/${negocioId}`);
-  redirect(`/clientes/${c.id}`);
 }
 
 // ------------------------------------------------------------ projetos
@@ -246,7 +237,7 @@ export async function linkDaFatura(id: string): Promise<Resultado> {
     if (antiga && ["ABERTA", "PENDENTE"].includes(antiga.status) && antiga.expiraEm > new Date()) return falha("Essa fatura já tem um link no ar.");
   }
   try {
-    const c = await criarCobranca({ titulo: fat.descricao, valor: fat.valor, nomeCliente: fat.cliente.nome, email: fat.cliente.email, negocioId: null, descricao: null, validadeDias: 15 });
+    const c = await criarCobranca({ titulo: fat.descricao, valor: fat.valor, nomeCliente: fat.cliente.nome, email: fat.cliente.email, descricao: null, validadeDias: 15 });
     await db.fatura.update({ where: { id }, data: { cobrancaId: c.id } });
     atualizar(`/clientes/${fat.clienteId}`, "/cobrancas");
     return { ok: true, mensagem: "Link criado.", dados: { link: c.link } };

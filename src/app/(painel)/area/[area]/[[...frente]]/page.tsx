@@ -14,7 +14,7 @@ import { ABAS_EMPRESA, type AbaEmpresa, type Area, AREAS, ehEmpresa, nomeArea, n
 import { competenciaDe, dataCurta, ehCompetencia, hoje, isoDia, mesAno, somarMeses } from "@/lib/datas";
 import { ehDona } from "@/lib/dona";
 import { caixaDaArea, chaveNome, frentesTodas, projetosDaArea, temCaixa } from "@/lib/empresas";
-import { brl } from "@/lib/etapas";
+import { brl } from "@/lib/moeda";
 import { carregarMetas } from "@/lib/metas";
 import { painelDaArea } from "@/lib/painel-empresa";
 import { prazoLegivel, statusDemanda } from "@/lib/rotulos";

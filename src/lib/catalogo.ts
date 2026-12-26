@@ -35,7 +35,7 @@ export type Grupo = {
   provedores: Provedor[];
 };
 
-export type GrupoId = "checkout" | "whatsapp" | "rastro" | "email" | "google";
+export type GrupoId = "checkout" | "email" | "google";
 
 export const GRUPOS: Grupo[] = [
   {
@@ -99,77 +99,6 @@ export const GRUPOS: Grupo[] = [
     ],
   },
   {
-    id: "whatsapp",
-    nome: "WhatsApp",
-    pergunta: "Por onde o sistema conversa no WhatsApp?",
-    multiplo: true,
-    provedores: [
-      {
-        id: "baileys",
-        nome: "Baileys (QR code)",
-        resumo: "Seu próprio número, conectado por QR code. Grátis. Roda o serviço servicos/whatsapp junto.",
-        servico: "servicos/whatsapp",
-        campos: [
-          { id: "url", rotulo: "Endereço do serviço", tipo: "url", exemplo: "http://127.0.0.1:4320" },
-          { id: "token", rotulo: "Token do serviço", secreto: true, dica: "O mesmo WHATSAPP_TOKEN do servicos/whatsapp/.env (o setup gera os dois iguais)." },
-        ],
-      },
-      {
-        id: "evolution",
-        nome: "Evolution API",
-        resumo: "Servidor de WhatsApp que você já tem rodando (self-hosted ou contratado).",
-        ondePegar: { texto: "Documentação da Evolution API", link: "https://doc.evolution-api.com" },
-        campos: [
-          { id: "url", rotulo: "URL da Evolution", tipo: "url", exemplo: "https://evolution.seudominio.com" },
-          { id: "apiKey", rotulo: "API key", secreto: true },
-          { id: "instancia", rotulo: "Nome da instância", exemplo: "prospeccao" },
-        ],
-      },
-      {
-        id: "meta",
-        nome: "API oficial da Meta",
-        resumo: "WhatsApp Cloud API. Sem risco de bloqueio, mas a 1ª mensagem precisa de template aprovado.",
-        ondePegar: { texto: "Meta for Developers → WhatsApp → Configuração da API", link: "https://developers.facebook.com/apps" },
-        campos: [
-          { id: "phoneNumberId", rotulo: "Phone number ID", exemplo: "1234567890" },
-          { id: "token", rotulo: "Token de acesso permanente", secreto: true },
-          { id: "verifyToken", rotulo: "Verify token do webhook", dica: "Qualquer texto; use o mesmo ao cadastrar /api/whatsapp/meta na Meta." },
-          { id: "appSecret", rotulo: "App secret", secreto: true, opcional: true, dica: "Confere a assinatura das mensagens que chegam." },
-          { id: "template", rotulo: "Template da 1ª mensagem", opcional: true, dica: "Nome do template aprovado (com 1 variável de texto). Vazio = envia texto livre." },
-        ],
-      },
-      {
-        id: "zapi",
-        nome: "Z-API",
-        resumo: "WhatsApp por QR code em servidor brasileiro, pago por instância.",
-        ondePegar: { texto: "Painel da Z-API → Instâncias", link: "https://app.z-api.io" },
-        campos: [
-          { id: "instancia", rotulo: "ID da instância" },
-          { id: "token", rotulo: "Token da instância", secreto: true },
-          { id: "clientToken", rotulo: "Client-Token (segurança da conta)", secreto: true, opcional: true },
-        ],
-      },
-    ],
-  },
-  {
-    id: "rastro",
-    nome: "Rastro",
-    pergunta: "Onde roda o Rastro, o buscador do Google Maps?",
-    multiplo: false,
-    provedores: [
-      {
-        id: "rastro",
-        nome: "Rastro",
-        resumo: "Busca negócios no Google Maps com um Chromium de verdade. Roda no seu computador ou na VPS (servicos/rastro).",
-        servico: "servicos/rastro",
-        campos: [
-          { id: "url", rotulo: "Endereço do Rastro", tipo: "url", exemplo: "http://127.0.0.1:4310" },
-          { id: "token", rotulo: "Token do Rastro", secreto: true, dica: "O mesmo RASTRO_TOKEN do servicos/rastro/.env." },
-        ],
-      },
-    ],
-  },
-  {
     id: "email",
     nome: "E-mail",
     pergunta: "Por onde sai o e-mail de recuperar senha?",
@@ -182,7 +111,7 @@ export const GRUPOS: Grupo[] = [
         ondePegar: { texto: "Resend → API Keys", link: "https://resend.com/api-keys" },
         campos: [
           { id: "apiKey", rotulo: "API key", secreto: true, exemplo: "re_…" },
-          { id: "remetente", rotulo: "Remetente", tipo: "email", exemplo: "Garimpo <avisos@seudominio.com>", dica: "Domínio verificado no Resend. Para testar: onboarding@resend.dev" },
+          { id: "remetente", rotulo: "Remetente", tipo: "email", exemplo: "Central <avisos@seudominio.com>", dica: "Domínio verificado no Resend. Para testar: onboarding@resend.dev" },
         ],
       },
     ],

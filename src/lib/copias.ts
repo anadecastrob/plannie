@@ -17,9 +17,9 @@ export const PASTA_COPIAS = path.resolve(process.cwd(), "dados", "copias");
 const GUARDAR = 14;
 /** Cópias feitas à mão (Conta e "Recomeçar do zero") guardadas à parte das diárias. */
 const GUARDAR_MANUAIS = 30;
-/** Diária: garimpo-AAAA-MM-DD.db. Manual: …-HHMM (antigas) ou …-HHMMSS-xxxx (nome único, desde 22/12). */
-const NOME = /^garimpo-\d{4}-\d{2}-\d{2}(-\d{4}|-\d{6}-[0-9a-f]{4})?\.db$/;
-const DIARIA = /^garimpo-\d{4}-\d{2}-\d{2}\.db$/;
+/** Diária: central-AAAA-MM-DD.db. Manual: …-HHMM (antigas) ou …-HHMMSS-xxxx (nome único, desde 22/12). */
+const NOME = /^central-\d{4}-\d{2}-\d{2}(-\d{4}|-\d{6}-[0-9a-f]{4})?\.db$/;
+const DIARIA = /^central-\d{4}-\d{2}-\d{2}\.db$/;
 
 export type Copia = { nome: string; tamanho: number; em: Date };
 
@@ -57,7 +57,7 @@ export async function fazerCopia(manual = false): Promise<Copia | null> {
   })
     .format(agora)
     .replace(/:/g, "");
-  const nome = `garimpo-${isoDia(agora)}${manual ? `-${hora}-${randomBytes(2).toString("hex")}` : ""}.db`;
+  const nome = `central-${isoDia(agora)}${manual ? `-${hora}-${randomBytes(2).toString("hex")}` : ""}.db`;
   const destino = path.join(PASTA_COPIAS, nome);
   if (await existe(destino)) throw new Error(`A cópia ${nome} já existe; não substituo.`);
   // VACUUM INTO também recusa gravar por cima de um arquivo com conteúdo.
@@ -76,7 +76,7 @@ const existe = (f: string) =>
 /** A cópia do dia, se ainda não foi feita. */
 export async function copiaDiaria(): Promise<boolean> {
   if (!ehSqlite()) return false;
-  const hoje = `garimpo-${isoDia()}.db`;
+  const hoje = `central-${isoDia()}.db`;
   if ((await listarCopias()).some((c) => c.nome === hoje)) return false;
   await fazerCopia();
   return true;

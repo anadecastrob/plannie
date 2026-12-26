@@ -5,7 +5,7 @@ import { Icone, type NomeIcone } from "@/components/icones";
 import { Caixa, Cabecalho, Vazio } from "@/components/ui";
 import { competenciaDe, ehCompetencia, mesAno } from "@/lib/datas";
 import { db } from "@/lib/db";
-import { brl } from "@/lib/etapas";
+import { brl } from "@/lib/moeda";
 import { atrasados, historicoCaixa, impostoAGuardar, margemProjetos, porCategoria, prepararMes, resumoSaidas } from "@/lib/financas";
 import { resumoDoMes } from "@/lib/studio";
 

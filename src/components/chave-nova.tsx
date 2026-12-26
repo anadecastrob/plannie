@@ -30,7 +30,7 @@ function Permissoes({ inicial }: { inicial: Permissao[] }) {
       <ul className="flex flex-col gap-1 rounded-[12px] border border-linha p-2">
         {PERMISSOES.map((p) => {
           const fixa = p.id === "ler";
-          const sensivel = p.id === "apagar" || p.id === "sistema" || p.id === "mensagens";
+          const sensivel = p.id === "apagar" || p.id === "sistema";
           return (
             <li key={p.id}>
               <label className={`flex items-start gap-3 rounded-[8px] px-2 py-2 ${fixa ? "opacity-70" : "cursor-pointer hover:bg-rebaixo"}`}>

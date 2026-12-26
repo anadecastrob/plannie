@@ -7,7 +7,7 @@ import { historicoPessoal, resumoPessoal } from "@/lib/central";
 import { CATEGORIAS_PESSOAIS } from "@/lib/central-tipos";
 import { competenciaDe, dataCurta, ehCompetencia, isoDia, mesAno, somarMeses } from "@/lib/datas";
 import { exigirDona } from "@/lib/dona";
-import { brl } from "@/lib/etapas";
+import { brl } from "@/lib/moeda";
 
 export const metadata = { title: "Lançamentos pessoais" };
 export const dynamic = "force-dynamic";

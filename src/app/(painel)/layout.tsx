@@ -27,8 +27,7 @@ async function sair() {
 export default async function LayoutPainel({ children }: { children: React.ReactNode }) {
   const usuario = await exigirUsuario();
   const pausados = await lerPausados();
-  const [naoLidas, foraDoAr, faturasAtrasadas, contasAtrasadas, demandasAtr, conteudo, central, frentes, idDona] = await Promise.all([
-    pausados.prospeccao ? 0 : db.negocio.count({ where: { etapa: "RESPONDEU", conversaPausada: false } }),
+  const [foraDoAr, faturasAtrasadas, contasAtrasadas, demandasAtr, conteudo, central, frentes, idDona] = await Promise.all([
     db.projeto.count({ where: { monitorar: true, situacao: "FORA", status: { not: "ENCERRADO" } } }),
     db.fatura.count({ where: { status: "PENDENTE", vencimento: { lt: hoje() } } }),
     db.despesa.count({ where: { status: "PENDENTE", vencimento: { lt: hoje() } } }),
@@ -90,21 +89,6 @@ export default async function LayoutPainel({ children }: { children: React.React
         { href: "/equipe", nome: "Equipe", icone: "equipe", conta: central.trabalhando },
       ],
     },
-    // Só aparece quando a Prospecção é reativada em Ajustes.
-    ...(pausados.prospeccao
-      ? []
-      : [
-          {
-            nome: "Prospecção",
-            itens: [
-              { href: "/esteira", nome: "Esteira", icone: "ferramenta" },
-              { href: "/rastro", nome: "Rastro", icone: "ferramenta" },
-              { href: "/conversas", nome: "Conversas", icone: "ferramenta", conta: naoLidas },
-              { href: "/previas", nome: "Prévias e modelos", icone: "ferramenta" },
-              { href: "/lista-negra", nome: "Lista negra", icone: "ferramenta" },
-            ],
-          } satisfies GrupoMenu,
-        ]),
     {
       separado: true,
       itens: [

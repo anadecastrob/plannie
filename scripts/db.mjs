@@ -16,13 +16,13 @@ const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 process.chdir(raiz);
 try { process.loadEnvFile(); } catch { /* sem .env */ }
 
-const URL_PADRAO = "file:./dados/garimpo.db";
+const URL_PADRAO = "file:./dados/central.db";
 const url = process.env.DATABASE_URL?.trim() || URL_PADRAO;
 process.env.DATABASE_URL = url;
 
 const provedor = /^postgres(ql)?:\/\//i.test(url) ? "postgresql" : url.startsWith("file:") ? "sqlite" : null;
 if (!provedor) {
-  console.error(`\nDATABASE_URL não reconhecida: use "file:./dados/garimpo.db" (local) ou "postgresql://..." (Postgres/Supabase).\n`);
+  console.error(`\nDATABASE_URL não reconhecida: use "file:./dados/central.db" (local) ou "postgresql://..." (Postgres/Supabase).\n`);
   process.exit(1);
 }
 if (provedor === "sqlite" && process.env.VERCEL) {
@@ -50,7 +50,7 @@ if (so("--gerar")) {
 }
 if (so("--se-preciso") && ultimo === assinatura && clienteExiste) process.exit(0);
 
-console.log(`\n▸ Banco: ${provedor === "sqlite" ? "SQLite local (dados/garimpo.db)" : "Postgres"}`);
+console.log(`\n▸ Banco: ${provedor === "sqlite" ? "SQLite local (dados/central.db)" : "Postgres"}`);
 rodar("npx prisma generate");
 rodar("npx prisma db push");
 mkdirSync("dados", { recursive: true });

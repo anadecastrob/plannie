@@ -29,21 +29,17 @@ import {
   HeartPulse,
   Inbox,
   KeyRound,
-  Kanban,
   ListChecks,
-  LayoutTemplate,
   Link2,
   Lock,
   Mail,
   MapPin,
   MessageCircle,
-  MessagesSquare,
   PiggyBank,
   Plug,
   Plus,
   Printer,
   QrCode,
-  Radar,
   ReceiptText,
   Images,
   Lightbulb,
@@ -58,7 +54,6 @@ import {
   Sparkles,
   Star,
   Target,
-  Ticket,
   TriangleAlert,
   Upload,
   UserRound,
@@ -72,10 +67,6 @@ import {
 
 const MAPA = {
   visao: Gauge,
-  esteira: Kanban,
-  rastro: Radar,
-  conversas: MessagesSquare,
-  previas: LayoutTemplate,
   skills: Brain,
   lista: ShieldBan,
   cobrancas: Wallet,
@@ -115,7 +106,6 @@ const MAPA = {
   brilho: Sparkles,
   atividade: Activity,
   codigo: FileCode2,
-  pedagio: Ticket,
   clientes: Briefcase,
   projetos: FolderKanban,
   financeiro: PiggyBank,
@@ -152,7 +142,7 @@ export function Icone({ nome, className = "h-4 w-4", strokeWidth = 1.8 }: { nome
 export function iconeDaSkill(slug: string, descricao = ""): NomeIcone {
   const t = slug.toLowerCase();
   void descricao;
-  if (/operador|api|garimpo/.test(t)) return "robo";
+  if (/operador|api|agente/.test(t)) return "robo";
   if (/prospec|fria|abordag/.test(t)) return "alvo";
   if (/pesquisa|dossi|lead/.test(t)) return "busca";
   if (/negocia|fechamento|whatsapp/.test(t)) return "aperto";

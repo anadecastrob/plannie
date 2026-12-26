@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { mesAno } from "@/lib/datas";
-import { brl } from "@/lib/etapas";
+import { brl } from "@/lib/moeda";
 
 /** Peças de gráfico do v5: sem dependência, só variáveis de cor. */
 

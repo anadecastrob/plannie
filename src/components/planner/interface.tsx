@@ -67,10 +67,10 @@ export function PlannerProvider({ children, paginas, dona = false }: { children:
     try {
       if (m === "sistema") {
         delete d.dataset.tema;
-        localStorage.removeItem("garimpo:tema");
+        localStorage.removeItem("central:tema");
       } else {
         d.dataset.tema = m;
-        localStorage.setItem("garimpo:tema", m);
+        localStorage.setItem("central:tema", m);
       }
     } catch {
       /* sem armazenamento: vale só nesta aba */

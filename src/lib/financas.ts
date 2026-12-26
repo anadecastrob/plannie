@@ -3,7 +3,7 @@ import "server-only";
 import { configStudio } from "@/lib/config";
 import { competenciaDe, hoje, limitesMes, mesAno, somarMeses, vencimentoNoMes } from "@/lib/datas";
 import { db } from "@/lib/db";
-import { brl } from "@/lib/etapas";
+import { brl } from "@/lib/moeda";
 import { CATEGORIAS_DESPESA } from "@/lib/rotulos";
 import { gerarFaturasDoMes } from "@/lib/studio";
 

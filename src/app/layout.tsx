@@ -23,7 +23,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             A entrada escalonada dos cartões roda uma vez por sessão (data-ja-entrou). */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var d=document.documentElement,t=localStorage.getItem("garimpo:tema");if(t==="claro"||t==="escuro")d.dataset.tema=t;if(localStorage.getItem("garimpo:menu")==="recolhido")d.dataset.menu="recolhido";if(sessionStorage.getItem("planner:entrou"))d.dataset.jaEntrou="1"}catch(e){}`,
+            __html: `try{var d=document.documentElement,t=localStorage.getItem("central:tema");if(t==="claro"||t==="escuro")d.dataset.tema=t;if(localStorage.getItem("central:menu")==="recolhido")d.dataset.menu="recolhido";if(sessionStorage.getItem("planner:entrou"))d.dataset.jaEntrou="1"}catch(e){}`,
           }}
         />
       </head>

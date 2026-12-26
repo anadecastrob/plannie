@@ -8,7 +8,7 @@ import { BotaoNovaMeta } from "@/components/planner/metas";
 import type { Area } from "@/lib/central-tipos";
 import { nomeArea } from "@/lib/central-tipos";
 import { dataCurta, mesAno } from "@/lib/datas";
-import { brl } from "@/lib/etapas";
+import { brl } from "@/lib/moeda";
 import { andamentoEtapas } from "@/lib/etapas-semana";
 import type { painelDaArea } from "@/lib/painel-empresa";
 import { prazoLegivel } from "@/lib/rotulos";
